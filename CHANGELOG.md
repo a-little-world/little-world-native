@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.7.0](https://github.com/a-little-world/little-world-native/compare/v1.6.0...v1.7.0) (2026-11-30)
+
+
+### Features
+
+* **advent:** add Advent tab on Home where learners can book and cancel ([22b132a](https://github.com/a-little-world/little-world-native/commit/22b132a73f2e7354ffe33de64f0e7e2353d0ff40))
+* **advent:** confirm Advent signups by email and sign guests in with a ([ffbfb24](https://github.com/a-little-world/little-world-native/commit/ffbfb24f2d1b7bfd76edd4b684cfa042121e8ac6))
+* let partner guests complete a full account after their call ([9118c41](https://github.com/a-little-world/little-world-native/commit/9118c4145fcb8069a54c0086b8f986591d03c977))
+* **random-calls:** add guest lobby, after-call and session-ended pages ([22b132a](https://github.com/a-little-world/little-world-native/commit/22b132a73f2e7354ffe33de64f0e7e2353d0ff40))
+* start new pages at the top and restore the scroll position on ([22b132a](https://github.com/a-little-world/little-world-native/commit/22b132a73f2e7354ffe33de64f0e7e2353d0ff40))
+
+
+### Bug Fixes
+
+* Frontend issues with GRC ([2e9e466](https://github.com/a-little-world/little-world-native/commit/2e9e466a028576e42411f5121e796a0f31f34e2f))
+* frontend routing fix for community random calls ([d63dd89](https://github.com/a-little-world/little-world-native/commit/d63dd8969cd36c2e8195bc9e748f435ed689e05b))
+* **random-calls:** handle each websocket message only once so message ([ffbfb24](https://github.com/a-little-world/little-world-native/commit/ffbfb24f2d1b7bfd76edd4b684cfa042121e8ac6))
+* show advent calendar only to onboarded learners ([d63dd89](https://github.com/a-little-world/little-world-native/commit/d63dd8969cd36c2e8195bc9e748f435ed689e05b))
+* silence notifications during calls ([#269](https://github.com/a-little-world/little-world-native/issues/269)) ([83b4b68](https://github.com/a-little-world/little-world-native/commit/83b4b689630db258bd520192707ee8cc85fb29da))
+
 ## [1.6.0](https://github.com/a-little-world/little-world-native/compare/v1.5.0...v1.6.0) (2026-11-18)
 
 
