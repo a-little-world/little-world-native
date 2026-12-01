@@ -1,0 +1,11 @@
+{
+  "name": "file-preview",
+  "version": "0.1.0",
+  "description": "Back-port of expo-file-system's File.preview() (SDK 58) for SDK 57",
+  "main": "index.ts",
+  "types": "index.ts",
+  "keywords": [
+    "expo",
+    "expo-module"
+  ]
+}
