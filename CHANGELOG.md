@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.1](https://github.com/a-little-world/little-world-native/compare/v1.7.0...v1.7.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **random-calls:** fall back to the default image when a profile image is not a URL (a-little-world/little-world-frontend[#482](https://github.com/a-little-world/little-world-native/issues/482)) ([136cfec](https://github.com/a-little-world/little-world-native/commit/136cfecca6a37dfe14178ea187a5cab003fe73c5))
+* **random-calls:** fall back to the default image when a profile image is not a URL (a-little-world/little-world-frontend[#482](https://github.com/a-little-world/little-world-native/issues/482)) ([f10b119](https://github.com/a-little-world/little-world-native/commit/f10b119c4d8a3a7477c2fcc8cedff07c6a7609a0))
+* **random-calls:** handle hidden tabs and replaced sessions, and stop wrongly treating users as guests (a-little-world/little-world-frontend[#480](https://github.com/a-little-world/little-world-native/issues/480)) ([136cfec](https://github.com/a-little-world/little-world-native/commit/136cfecca6a37dfe14178ea187a5cab003fe73c5))
+* **random-calls:** handle hidden tabs and replaced sessions, and stop wrongly treating users as guests (a-little-world/little-world-frontend[#480](https://github.com/a-little-world/little-world-native/issues/480)) ([f10b119](https://github.com/a-little-world/little-world-native/commit/f10b119c4d8a3a7477c2fcc8cedff07c6a7609a0))
+
 ## [1.7.0](https://github.com/a-little-world/little-world-native/compare/v1.6.0...v1.7.0) (2026-11-30)
 
 
