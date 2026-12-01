@@ -87,6 +87,8 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
           deploymentTarget: '16.4',
           useFrameworks: 'static',
           forceStaticLinking: ['RNFBApp', 'RNFBMessaging'],
+          // iOS 27 SDK requires the UIKit scene life cycle
+          enableSceneSupport: true,
         },
         android: {
           enableMinifyInReleaseBuilds: true,
