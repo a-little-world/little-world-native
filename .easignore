@@ -31,7 +31,8 @@ _scripts/
 # Native platform folders (these are generated during build)
 android/
 ios/
-!modules/call-audio/android/
+!modules/*/android/
+!modules/*/ios/
 
 # Git and version control
 .git/
