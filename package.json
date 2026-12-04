@@ -38,6 +38,7 @@
     "expo-device": "~57.0.2",
     "expo-doctor": "^1.19.8",
     "expo-font": "~57.0.4",
+    "expo-image-picker": "~57.0.22",
     "expo-jwt": "^1.8.2",
     "expo-linear-gradient": "~57.0.2",
     "expo-linking": "~57.0.13",
