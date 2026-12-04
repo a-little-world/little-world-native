@@ -4,6 +4,7 @@ import 'tsx';
 
 // Enable import of TypeScript files
 import environmentNative, { SENTRY_ORG } from './environments/env';
+import withGalleryFileChooser from './plugins/withGalleryFileChooser';
 import withWebViewSourceMaps from './plugins/withWebViewSourceMaps';
 
 const APP_VERSION = '1.7.1'; // x-release-please-version
@@ -153,7 +154,7 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
 
 // function plugins don't fit ExpoConfig's `plugins` typing
 export default (context: ConfigContext): ExpoConfig => {
-  const config = appConfig(context);
+  const config = withGalleryFileChooser(appConfig(context));
   return environmentNative.sentryProject
     ? withWebViewSourceMaps(config, {
         project: environmentNative.sentryProject,
