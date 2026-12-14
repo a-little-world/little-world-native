@@ -14,6 +14,7 @@ import * as Notifications from 'expo-notifications';
 import type { NotificationPayload } from '@/frontend/src';
 import { domCommunicationStore } from '@/src/store/domCommunicationStore';
 import { registerFirebaseDeviceToken } from '@/src/utils/firebase-util';
+import { refreshNotificationPermission } from '@/src/utils/notifications';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -85,9 +86,12 @@ function FireBase() {
 
     // clear notificaitons upon app open
     clearNotifications();
+    refreshNotificationPermission();
     const appStateSubscription = AppState.addEventListener('change', state => {
       if (state === 'active') {
         clearNotifications();
+        // may have changed in the system settings while app was backgrounded
+        refreshNotificationPermission();
       }
     });
 

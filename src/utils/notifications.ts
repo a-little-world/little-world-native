@@ -5,10 +5,15 @@ import {
   AndroidNotificationVisibility,
   getPermissionsAsync,
   NotificationChannelInput,
+  NotificationPermissionsStatus,
+  PermissionStatus,
   requestPermissionsAsync,
   setNotificationChannelAsync,
 } from 'expo-notifications';
 import i18next from 'i18next';
+
+import { domCommunicationStore } from '@/src/store/domCommunicationStore';
+import { useNotificationStore } from '@/src/store/notificationStore';
 
 export const NOTIFICATION_CHANNELS: Record<
   string,
@@ -42,13 +47,37 @@ export async function setUpNotificationChannels(): Promise<void> {
   );
 }
 
+function storePermissions({
+  status,
+  granted,
+  canAskAgain,
+}: NotificationPermissionsStatus): boolean {
+  useNotificationStore.setState({
+    permissionSet: status !== PermissionStatus.UNDETERMINED,
+    granted,
+    canAskAgain,
+  });
+  return granted;
+}
+
+export async function refreshNotificationPermission(): Promise<void> {
+  storePermissions(await getPermissionsAsync());
+}
+
 export async function ensureNotificationPermission(): Promise<boolean> {
   const current = await getPermissionsAsync();
-  if (current.granted) {
-    return true;
+  if (current.granted || !current.canAskAgain) {
+    return storePermissions(current);
   }
-  if (!current.canAskAgain) {
-    return false;
-  }
-  return (await requestPermissionsAsync()).granted;
+  return storePermissions(await requestPermissionsAsync());
+}
+
+export function syncPushPermissionToDom(): void {
+  domCommunicationStore
+    .get()
+    .sendToDom?.({
+      action: 'PUSH_PERMISSION_CHANGED',
+      payload: useNotificationStore.getState(),
+    })
+    .catch(error => console.warn('PUSH_PERMISSION_CHANGED failed', error));
 }

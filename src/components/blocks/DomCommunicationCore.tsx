@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
 } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState, Linking, Platform } from 'react-native';
 
 import * as Sentry from '@sentry/react-native';
 import * as NavigationBar from 'expo-navigation-bar';
@@ -23,12 +23,14 @@ import { CallAudio } from '@/modules/call-audio';
 import { requestIntegrityCheck, syncTokenStateToDom } from '@/src/api/helpers';
 import { debugStore, useDebugStore } from '@/src/store/debugStore';
 import { domCommunicationStore } from '@/src/store/domCommunicationStore';
+import { useNotificationStore } from '@/src/store/notificationStore';
 import { appStore } from '@/src/store/store';
 import { useWebViewStore } from '@/src/store/webViewStore';
 import {
   registerFirebaseDeviceToken,
   unregisterFirebaseDeviceToken,
 } from '@/src/utils/firebase-util';
+import { syncPushPermissionToDom } from '@/src/utils/notifications';
 
 import { LittleWorldDomRef } from './LittleWorldWebLazy';
 
@@ -196,6 +198,10 @@ export function DomCommunicationProvider({
             ok: true,
           };
         }
+        case 'OPEN_NOTIFICATION_SETTINGS': {
+          await Linking.openSettings();
+          return { ok: true };
+        }
         case 'UNREGISTER_DEVICE_PUSH_TOKEN': {
           await unregisterFirebaseDeviceToken();
 
@@ -233,6 +239,7 @@ export function DomCommunicationProvider({
           );
 
           await syncTokenStateToDom();
+          await syncPushPermissionToDom();
 
           await sendToDom({
             action: 'NATIVE_READY',
@@ -329,6 +336,19 @@ export function DomCommunicationProvider({
       }
     });
   }, [ready, sendToDom]);
+
+  useEffect(() => {
+    if (!ready) return;
+    return useNotificationStore.subscribe((state, prev) => {
+      if (
+        state.permissionSet !== prev.permissionSet ||
+        state.granted !== prev.granted ||
+        state.canAskAgain !== prev.canAskAgain
+      ) {
+        syncPushPermissionToDom();
+      }
+    });
+  }, [ready]);
 
   const contextValue: DomCommunicationContextType = {
     sendToDom,
