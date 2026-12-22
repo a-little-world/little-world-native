@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 
 import { CryptoDigestAlgorithm, digestStringAsync } from 'expo-crypto';
+import * as Updates from 'expo-updates';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { environment } from '@/environment';
@@ -32,6 +33,7 @@ import {
   ReactError,
   useDebugStore,
 } from '@/src/store/debugStore';
+import { downloadAvailableUpdate } from '@/src/utils/otaUpdates';
 
 import { useDomCommunicationContext } from './DomCommunicationCore';
 
@@ -81,6 +83,7 @@ type SectionKey =
   | 'tokens'
   | 'dom'
   | 'appinfo'
+  | 'updates'
   | 'audio'
   | 'network'
   | 'reactErrors';
@@ -325,6 +328,66 @@ function ReactErrorItem({
   );
 }
 
+function OtaUpdates() {
+  const {
+    currentlyRunning,
+    downloadedUpdate,
+    isChecking,
+    isDownloading,
+    isUpdatePending,
+    checkError,
+    downloadError,
+    lastCheckForUpdateTimeSinceRestart,
+  } = Updates.useUpdates();
+
+  if (!Updates.isEnabled) {
+    return <Text style={styles.emptyText}>Disabled in this build</Text>;
+  }
+
+  const error = downloadError ?? checkError;
+  let status = 'not checked';
+  if (isChecking) status = 'checking…';
+  else if (isDownloading) status = 'downloading…';
+  else if (isUpdatePending)
+    status = `ready: ${downloadedUpdate?.updateId ?? 'roll back to embedded'}`;
+  else if (error) status = `error: ${error.message}`;
+  else if (lastCheckForUpdateTimeSinceRestart)
+    status = `up to date (${lastCheckForUpdateTimeSinceRestart.toLocaleTimeString()})`;
+
+  return (
+    <>
+      <Row
+        label="Running"
+        value={
+          currentlyRunning.isEmbeddedLaunch
+            ? 'embedded'
+            : (currentlyRunning.updateId ?? '—')
+        }
+      />
+      <Row
+        label="Published"
+        value={currentlyRunning.createdAt?.toLocaleString() ?? '—'}
+      />
+      <Row label="Runtime" value={currentlyRunning.runtimeVersion ?? '—'} />
+      <Row label="Status" value={status} warning={!!error} />
+      <View style={styles.btnRow}>
+        <Btn
+          label="Check now"
+          onPress={downloadAvailableUpdate}
+          color="#007AFF"
+          small
+        />
+        <Btn
+          label="Reload"
+          onPress={Updates.reloadAsync}
+          color={isUpdatePending ? '#28a745' : '#6c757d'}
+          small
+        />
+      </View>
+    </>
+  );
+}
+
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const ROUTES = [
@@ -389,6 +452,7 @@ export default function DebugPanel() {
 
   const [expanded, setExpanded] = useState<Record<SectionKey, boolean>>(() => ({
     appinfo: true,
+    updates: false,
     backend: !!debugStore.get().backendUrlOverride,
     tokens: false,
     dom: false,
@@ -751,6 +815,15 @@ export default function DebugPanel() {
                 <Row key={item.label} label={item.label} value={item.value} />
               ))}
               <Row label="Window origin" value={windowOrigin} />
+            </Section>
+
+            {/* ── OTA Updates ── */}
+            <Section
+              title="OTA Updates"
+              expanded={expanded.updates}
+              onToggle={() => toggle('updates')}
+            >
+              <OtaUpdates />
             </Section>
 
             {/* ── Audio ── */}
