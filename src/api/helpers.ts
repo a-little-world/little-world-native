@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import * as AppIntegrity from '@expo/app-integrity';
+import Constants from 'expo-constants';
 import { mutate } from 'swr';
 
 import { environment } from '@/environment';
@@ -21,6 +22,7 @@ import { API_FIELDS } from '../constants';
 import { Cookies } from '../constants/CookieMock';
 import * as SecureStore from '../helpers/secureStore';
 import { authStore, useAuthStore } from '../store/authStore';
+import { useClientUpdateStore } from '../store/clientUpdateStore';
 import {
   debugStore,
   getEffectiveBackendUrl,
@@ -181,6 +183,8 @@ async function apiFetchOnce<T = any>(
     Accept: 'application/json',
     'Content-Type': 'application/json',
     'X-CSRFToken': Cookies.get('csrftoken') || '',
+    'X-Client-Platform': Platform.OS,
+    'X-Client-Version': Constants.expoConfig?.version ?? '',
   };
   if (environment.allowNgrokRequests) {
     defaultHeaders['ngrok-skip-browser-warning'] = '69420';
@@ -217,6 +221,9 @@ async function apiFetchOnce<T = any>(
 
   try {
     const response = await debugFetch(endpoint, fetchOptions, source);
+    useClientUpdateStore
+      .getState()
+      .reportUpdate(response.headers.get('X-Client-Update'));
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
