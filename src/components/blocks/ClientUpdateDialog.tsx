@@ -11,13 +11,14 @@ import {
 } from '@a-little-world/little-world-design-system-native';
 import * as Sentry from '@sentry/react-native';
 import Constants from 'expo-constants';
+import * as Network from 'expo-network';
 import * as Updates from 'expo-updates';
 import { useTranslation } from 'react-i18next';
 
 import { SNOOZE_UPDATE_PROMPTS_ENDPOINT } from '@/src/api';
 import { apiFetch } from '@/src/api/helpers';
 import { useClientUpdateStore } from '@/src/store/clientUpdateStore';
-import { downloadAvailableUpdate } from '@/src/utils/otaUpdates';
+import { checkForUpdate, isMobileData } from '@/src/utils/otaUpdates';
 
 const STORE_URL =
   Platform.OS === 'ios'
@@ -31,21 +32,27 @@ export default function ClientUpdateDialog() {
   const { t } = useTranslation();
   const { update, dismissed, inCall, dismiss } = useClientUpdateStore();
   const { isUpdateAvailable, isUpdatePending } = Updates.useUpdates();
+  const onMobileData = isMobileData(Network.useNetworkState().type);
   const [installing, setInstalling] = useState(false);
   // asked only once a prompt is due: 'later' on any of the user's devices
   const [snoozed, setSnoozed] = useState<boolean | null>(null);
   // without it, the store prompt would show before a fitting OTA update is found
   const [otaChecked, setOtaChecked] = useState(!Updates.isEnabled);
   const required = update === 'required';
-  const otaUpdate = isUpdateAvailable || isUpdatePending;
 
   useEffect(() => {
     if (update && Updates.isEnabled)
-      downloadAvailableUpdate().then(() => setOtaChecked(true));
+      checkForUpdate().then(() => setOtaChecked(true));
   }, [update]);
 
-  const optionalPromptDue =
-    !required && !dismissed && (otaUpdate || update === 'available');
+  // optional OTA updates download in the background, except on mobile data
+  let prompt: 'restart' | 'download' | 'store' | null = null;
+  if (isUpdatePending) prompt = 'restart';
+  else if (isUpdateAvailable) {
+    if (required || onMobileData) prompt = 'download';
+  } else if (update && otaChecked) prompt = 'store';
+
+  const optionalPromptDue = !required && !dismissed && prompt !== null;
 
   useEffect(() => {
     if (!optionalPromptDue || snoozed !== null) return;
@@ -54,10 +61,9 @@ export default function ClientUpdateDialog() {
       .catch(() => setSnoozed(false));
   }, [optionalPromptDue, snoozed]);
 
-  const prompted =
-    (otaUpdate || otaChecked) &&
-    (required || (optionalPromptDue && snoozed === false));
-  const visible = prompted && !inCall;
+  const visible =
+    !inCall &&
+    (required ? prompt !== null : optionalPromptDue && snoozed === false);
 
   const later = () => {
     dismiss();
@@ -78,9 +84,13 @@ export default function ClientUpdateDialog() {
     }
   };
 
-  let text = 'client_update.available_text';
-  if (required) text = 'client_update.required_text';
-  else if (otaUpdate) text = 'client_update.ready_text';
+  const text = required
+    ? 'client_update.required_text'
+    : {
+        restart: 'client_update.ready_text',
+        download: 'client_update.mobile_data_text',
+        store: 'client_update.available_text',
+      }[prompt ?? 'store'];
 
   return (
     <Modal
@@ -111,7 +121,9 @@ export default function ClientUpdateDialog() {
               loading={installing}
               disabled={installing}
               onPress={
-                otaUpdate ? installOtaUpdate : () => Linking.openURL(STORE_URL)
+                prompt === 'store'
+                  ? () => Linking.openURL(STORE_URL)
+                  : installOtaUpdate
               }
             >
               <Text>{t('client_update.update')}</Text>

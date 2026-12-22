@@ -1,14 +1,21 @@
 import { AppState } from 'react-native';
 
 import * as Sentry from '@sentry/react-native';
+import * as Network from 'expo-network';
 import * as Updates from 'expo-updates';
 
-let download: Promise<void> | null = null;
+let running: Promise<void> | null = null;
 
-async function checkAndDownload() {
+export const isMobileData = (type?: Network.NetworkStateType) =>
+  type === Network.NetworkStateType.CELLULAR;
+
+async function checkAndDownload(onMobileData: boolean) {
   try {
     const { isAvailable } = await Updates.checkForUpdateAsync();
-    if (isAvailable) await Updates.fetchUpdateAsync();
+    if (!isAvailable) return;
+    const { type } = await Network.getNetworkStateAsync();
+    if (isMobileData(type) && !onMobileData) return;
+    await Updates.fetchUpdateAsync();
   } catch (error) {
     // mostly offline devices
     Sentry.addBreadcrumb({
@@ -19,18 +26,34 @@ async function checkAndDownload() {
   }
 }
 
-// one at a time; callers during a download wait for it
-export function downloadAvailableUpdate() {
-  download ??= checkAndDownload().finally(() => {
-    download = null;
+// one at a time; callers during a run wait for it
+function runOnce(onMobileData: boolean) {
+  running ??= checkAndDownload(onMobileData).finally(() => {
+    running = null;
   });
-  return download;
+  return running;
 }
 
-// expo-updates checks on launch only; downloaded updates apply at the next cold start
-export function downloadUpdatesOnResume() {
+// on mobile data this only checks: the update prompt offers the download
+export const checkForUpdate = () => runOnce(false);
+export async function downloadAvailableUpdate() {
+  // a running background check may have skipped the download
+  await running;
+  return runOnce(true);
+}
+
+// downloaded updates apply at the next cold start or from the update prompt
+export function checkForUpdatesInBackground() {
   if (__DEV__ || !Updates.isEnabled) return;
+  checkForUpdate();
   AppState.addEventListener('change', state => {
-    if (state === 'active') downloadAvailableUpdate();
+    if (state === 'active') checkForUpdate();
+  });
+  // also fires on signal changes, so only act on joining wifi
+  let lastNetworkType: Network.NetworkStateType | undefined;
+  Network.addNetworkStateListener(({ type }) => {
+    if (type === Network.NetworkStateType.WIFI && lastNetworkType !== type)
+      checkForUpdate();
+    lastNetworkType = type;
   });
 }

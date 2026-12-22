@@ -783,6 +783,7 @@
   "client_update.available_title": "Update available",
   "client_update.available_text": "A new version of Little World is available in the store.",
   "client_update.ready_text": "A new version of Little World is ready. The app restarts briefly to update.",
+  "client_update.mobile_data_text": "A new version of Little World is available. Downloading it uses mobile data.",
   "client_update.required_title": "Update required",
   "client_update.required_text": "This version of Little World is no longer supported. Please update the app to continue.",
   "client_update.later": "Later",

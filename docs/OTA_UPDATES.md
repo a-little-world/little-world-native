@@ -1,6 +1,6 @@
 # OTA updates
 
-JS-only changes (app and `frontend/`) reach installed apps without a store release. The backend serves them (`updates` app in little-world-backend, [expo-updates protocol](https://docs.expo.dev/technical-specs/expo-updates-1/)). Apps check on launch and when they return to the foreground, download in the background, offer to restart right away ([update prompt](#update-prompt)) and otherwise apply the update at the next cold start.
+JS-only changes (app and `frontend/`) reach installed apps without a store release. The backend serves them (`updates` app in little-world-backend, [expo-updates protocol](https://docs.expo.dev/technical-specs/expo-updates-1/)). Apps check on launch, when they return to the foreground and when they join Wi-Fi ([`otaUpdates.ts`](../src/utils/otaUpdates.ts)). They download in the background except on mobile data, offer to restart once downloaded ([update prompt](#update-prompt)) and otherwise apply the update at the next cold start. On S3 the backend stores update assets gzipped (storage `expo_updates`), about a third of their size.
 
 ## Which apps receive an update
 
@@ -21,11 +21,12 @@ The workflow exports the bundles, uploads the source maps to Sentry and publishe
 
 The app asks the user to update in one dialog ([`ClientUpdateDialog`](../src/components/blocks/ClientUpdateDialog.tsx)); the backend reports outdated clients in the `X-Client-Update` response header:
 
-| Situation                                      | Prompt                                      |
-| ---------------------------------------------- | ------------------------------------------- |
-| OTA update available                           | Restart now (reloads in place) or later     |
-| Backend says required, OTA update available    | Restart now, no later                       |
-| Backend says available/required, no OTA update | Open the store (later only if not required) |
+| Situation                                      | Prompt                                             |
+| ---------------------------------------------- | -------------------------------------------------- |
+| OTA update downloaded                          | Restart now (reloads in place) or later            |
+| OTA update available on mobile data            | Download now, noting it uses mobile data, or later |
+| Backend says required, OTA update available    | Download if needed and restart, no later           |
+| Backend says available/required, no OTA update | Open the store (later only if not required)        |
 
 **Later** snoozes optional prompts for 7 days on all the user's devices (web included). Updates still download and apply at the next cold start. No prompt shows during a call.
 
