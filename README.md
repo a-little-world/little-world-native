@@ -5,6 +5,7 @@ Expo / React Native app for Little World (iOS, Android, web).
 - Setup and day-to-day development: [DEVELOPMENT.md](docs/DEVELOPMENT.md)
 - Debugging: [DEBUGGING.md](docs/DEBUGGING.md)
 - Releasing in the App Store / Play Store: [STORE_RELEASE.md](docs/STORE_RELEASE.md)
+- OTA updates (JS changes without a store release): [OTA_UPDATES.md](docs/OTA_UPDATES.md)
 
 ## Repository layout
 

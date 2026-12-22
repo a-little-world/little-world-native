@@ -1,0 +1,88 @@
+name: OTA Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Backend whose app builds receive the update'
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+      message:
+        description: 'What the update changes'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ota-update-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish OTA update (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ inputs.environment == 'production' && 'https://little-world.com' || 'https://stage.little-world.com' }}
+      # as in eas.json and the release builds: config and bundle must match the store builds,
+      # or the runtime version differs and no installed app receives the update
+      IS_CI_BUILD: 'true'
+      EXPO_PUBLIC_SENTRY_ENABLED: 'true'
+    steps:
+      # same sources as the store builds of that environment
+      - name: Check ref
+        if: >-
+          ${{ !((inputs.environment == 'staging' && github.ref == 'refs/heads/main') ||
+          (inputs.environment == 'production' &&
+            (github.ref == 'refs/heads/production' || startsWith(github.ref, 'refs/tags/v')))) }}
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          echo "::error::$ENVIRONMENT updates are published from main (staging) or production / a vX.Y.Z tag (production), not $GITHUB_REF"
+          exit 1
+
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: little-world-native,little-world-frontend,little-world-e2e-tests
+          permission-contents: read
+
+      - name: Checkout little-world-native with submodule at pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Setup build workspace
+        uses: ./.github/actions/setup-build-workspace
+        with:
+          base-url: ${{ env.BASE_URL }}
+          env-file: ${{ inputs.environment == 'production' && 'env.prod.ts' || 'env.staging.ts' }}
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Export update bundles
+        env:
+          # updates store assets flat under md5 names, so webview chunks loaded by path would be missing
+          EXPO_NO_BUNDLE_SPLITTING: '1'
+        run: pnpm exec expo export --platform android --platform ios --source-maps --output-dir dist
+
+      - name: Upload source maps to Sentry
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_URL: https://sentry.io/
+        run: node node_modules/@sentry/react-native/scripts/expo-upload-sourcemaps.js dist
+
+      - name: Publish update
+        env:
+          UPDATES_PUBLISH_TOKEN: ${{ inputs.environment == 'production' && secrets.PRODUCTION_UPDATES_PUBLISH_TOKEN || secrets.STAGING_UPDATES_PUBLISH_TOKEN }}
+          UPDATE_MESSAGE: ${{ inputs.message }}
+          BUILD_PROFILE: ${{ inputs.environment }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: node .github/scripts/publish-ota-update.mts dist
