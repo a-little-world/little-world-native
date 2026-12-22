@@ -1,6 +1,6 @@
 # OTA updates
 
-JS-only changes (app and `frontend/`) reach installed apps without a store release. The backend serves them (`updates` app in little-world-backend, [expo-updates protocol](https://docs.expo.dev/technical-specs/expo-updates-1/)). Apps check on launch and when they return to the foreground, download in the background and apply the update at the next cold start.
+JS-only changes (app and `frontend/`) reach installed apps without a store release. The backend serves them (`updates` app in little-world-backend, [expo-updates protocol](https://docs.expo.dev/technical-specs/expo-updates-1/)). Apps check on launch and when they return to the foreground, download in the background, offer to restart right away ([update prompt](#update-prompt)) and otherwise apply the update at the next cold start.
 
 ## Which apps receive an update
 
@@ -16,6 +16,26 @@ GitHub -> Actions -> **OTA Update** -> **Run workflow**:
 - `production`: run on `production` or a release tag (`vX.Y.Z`).
 
 The workflow exports the bundles, uploads the source maps to Sentry and publishes one update per platform. Sentry events carry the `expo.updates.update_id` tag.
+
+## Update prompt
+
+The app asks the user to update in one dialog ([`ClientUpdateDialog`](../src/components/blocks/ClientUpdateDialog.tsx)); the backend reports outdated clients in the `X-Client-Update` response header:
+
+| Situation                                      | Prompt                                      |
+| ---------------------------------------------- | ------------------------------------------- |
+| OTA update available                           | Restart now (reloads in place) or later     |
+| Backend says required, OTA update available    | Restart now, no later                       |
+| Backend says available/required, no OTA update | Open the store (later only if not required) |
+
+**Later** snoozes optional prompts for 7 days on all the user's devices (web included). Updates still download and apply at the next cold start. No prompt shows during a call.
+
+## Breaking backend changes
+
+1. Deploy the backend so it still serves old clients.
+2. Ship the client: web with that deploy, the app via OTA update (or a store release if native code changed).
+3. Raise the minimum in the backend Django admin -> **Updates** -> **Client minimums**: `frontend_api_level` (`FRONTEND_API_LEVEL` in the frontend) or `app_version`. Older clients are then told the update is required (within a minute).
+
+`app_version` can't exceed the store version, or no app could meet it. **Refresh store versions** fetches them right away instead of at the next hourly check.
 
 ## Roll back
 
