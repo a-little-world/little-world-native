@@ -21,6 +21,7 @@ import {
   webViewErrorScript,
 } from '@/src/utils/webViewErrors';
 
+import ClientUpdateDialog from './ClientUpdateDialog';
 import {
   setForegroundTimeout,
   useDomCommunicationContext,
@@ -197,6 +198,7 @@ export default function DomWebViewHost() {
           }}
         />
       )}
+      <ClientUpdateDialog />
     </View>
   );
 }

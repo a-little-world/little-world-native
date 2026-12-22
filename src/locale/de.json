@@ -779,5 +779,11 @@
   "welcome.description": "Lass uns mit ein paar kurzen Fragen starten, um das bestmögliche Gegenüber für dich zu finden und deine Bedürfnisse zu berücksichtigen.",
   "welcome.intro": "Schön, dass du da bist!",
   "welcome.note": "Sämtliche Angaben kannst du jederzeit wieder ändern.",
-  "welcome.title": "Hallo!"
+  "welcome.title": "Hallo!",
+  "client_update.available_title": "Update verfügbar",
+  "client_update.available_text": "Eine neue Version von Little World ist im Store verfügbar.",
+  "client_update.required_title": "Update erforderlich",
+  "client_update.required_text": "Diese Version von Little World wird nicht mehr unterstützt. Bitte aktualisiere die App, um fortzufahren.",
+  "client_update.later": "Später",
+  "client_update.update": "Jetzt aktualisieren"
 }

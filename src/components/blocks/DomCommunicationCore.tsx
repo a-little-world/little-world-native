@@ -21,6 +21,7 @@ import type {
 } from '@/frontend/src';
 import { CallAudio } from '@/modules/call-audio';
 import { requestIntegrityCheck, syncTokenStateToDom } from '@/src/api/helpers';
+import { useClientUpdateStore } from '@/src/store/clientUpdateStore';
 import { debugStore, useDebugStore } from '@/src/store/debugStore';
 import { domCommunicationStore } from '@/src/store/domCommunicationStore';
 import { appStore } from '@/src/store/store';
@@ -205,6 +206,7 @@ export function DomCommunicationProvider({
         }
         case 'CALL_STATE_CHANGED': {
           systemBars.inCall = payload.inCall;
+          useClientUpdateStore.getState().setInCall(payload.inCall);
           applySystemBarStyle();
           if (payload.inCall) {
             await CallAudio.start();
