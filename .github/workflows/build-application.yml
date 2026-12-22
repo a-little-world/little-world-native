@@ -34,6 +34,11 @@ on:
         required: false
         default: false
         type: boolean
+      otaUpdates:
+        description: 'Receive OTA updates from baseUrl (off: the build keeps the JS it was built with)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -103,6 +108,10 @@ jobs:
       - name: Disable Sentry source map upload
         if: github.event_name == 'workflow_dispatch'
         run: jq --arg p "$PROFILE" '.build[$p].env.SENTRY_DISABLE_AUTO_UPLOAD = "true"' eas.json > eas.tmp && mv eas.tmp eas.json
+
+      - name: Disable OTA updates
+        if: github.event.inputs.otaUpdates != 'true'
+        run: jq --arg p "$PROFILE" '.build[$p].env.OTA_UPDATES_DISABLED = "true"' eas.json > eas.tmp && mv eas.tmp eas.json
 
       - name: Build Android
         id: build
@@ -273,6 +282,10 @@ jobs:
       - name: Disable Sentry source map upload
         if: github.event_name == 'workflow_dispatch'
         run: jq --arg p "$PROFILE" '.build[$p].env.SENTRY_DISABLE_AUTO_UPLOAD = "true"' eas.json > eas.tmp && mv eas.tmp eas.json
+
+      - name: Disable OTA updates
+        if: github.event.inputs.otaUpdates != 'true'
+        run: jq --arg p "$PROFILE" '.build[$p].env.OTA_UPDATES_DISABLED = "true"' eas.json > eas.tmp && mv eas.tmp eas.json
 
       - name: Build iOS
         id: build

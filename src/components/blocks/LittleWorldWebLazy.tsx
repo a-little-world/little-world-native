@@ -28,16 +28,17 @@ export interface LittleWorldDomRef extends DOMImperativeFactory {
 export interface WebViewSentryConfig {
   release: string;
   dist: string;
+  updateId: string | null;
 }
 
 function initSentry(
-  config: WebViewSentryConfig,
+  { updateId, ...releaseOptions }: WebViewSentryConfig,
   getInstallId: () => Promise<string>,
 ) {
   if (!environmentNative.sentryUrl || Sentry.getClient()) return;
   Sentry.init({
     dsn: environmentNative.sentryUrl,
-    ...config,
+    ...releaseOptions,
     sendDefaultPii: false,
     // native replays mask the webview
     replaysSessionSampleRate: 0.1,
@@ -47,7 +48,13 @@ function initSentry(
       ...defaults.filter(({ name }) => name !== 'BrowserSession'),
       Sentry.replayIntegration(),
     ],
-    initialScope: { tags: { source: 'webview' } },
+    initialScope: {
+      tags: {
+        source: 'webview',
+        // same tag as the native sdk
+        ...(updateId && { 'expo.updates.update_id': updateId }),
+      },
+    },
   });
   getInstallId().then(id => Sentry.setTag('install_id', id));
   // pre-boot forwarding (webViewErrors.ts) would report everything twice

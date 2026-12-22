@@ -18,6 +18,7 @@ import { Stack } from 'expo-router';
 
 import { getDeviceId } from '@/src/utils/device';
 import { loadFonts } from '@/src/utils/loadFonts';
+import { downloadUpdatesOnResume } from '@/src/utils/otaUpdates';
 
 import 'react-native-reanimated';
 
@@ -38,6 +39,8 @@ if (environmentNative.sentryUrl) {
   // shared with the webview sdk to link its reports to this device
   getDeviceId().then(id => Sentry.setTag('install_id', id));
 }
+
+downloadUpdatesOnResume();
 
 // // 1) Prevent auto hide *before* rendering anything.
 // SplashScreen.preventAutoHideAsync().catch((e) => {

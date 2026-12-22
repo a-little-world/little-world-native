@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, View } from 'react-native';
 
 import * as Sentry from '@sentry/react-native';
-import Constants from 'expo-constants';
+import * as Application from 'expo-application';
+import * as Updates from 'expo-updates';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -34,15 +35,14 @@ const READY_TIMEOUT = 20000;
 const MAX_INJECT_RETRIES = 5;
 const INJECT_TIMEOUT = 5000;
 
-// same release/dist as the native sdk derives from the app binary
-const { version, ios, android } = Constants.expoConfig ?? {};
-const appId = Platform.OS === 'ios' ? ios?.bundleIdentifier : android?.package;
-const build = String(
-  Platform.OS === 'ios' ? ios?.buildNumber : android?.versionCode,
-);
+// same release/dist as the native sdk derives from the app binary: expoConfig would
+// describe the running ota update instead
+const { applicationId, nativeApplicationVersion, nativeBuildVersion } =
+  Application;
 const sentryConfig: WebViewSentryConfig = {
-  release: `${appId}@${version}+${build}`,
-  dist: build,
+  release: `${applicationId}@${nativeApplicationVersion}+${nativeBuildVersion}`,
+  dist: String(nativeBuildVersion),
+  updateId: Updates.updateId?.toLowerCase() ?? null,
 };
 
 export default function DomWebViewHost() {
