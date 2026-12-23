@@ -56,12 +56,18 @@ export default function ClientUpdateDialog() {
   const { t } = useTranslation();
   const { update, snoozed, inCall, setSnoozed } = useClientUpdateStore();
   const updates = Updates.useUpdates();
+  const { availableUpdate, downloadedUpdate, isUpdateAvailable } = updates;
+  const { isEmbeddedLaunch } = updates.currentlyRunning;
   // the backend also sends rollbacks to embedded launches: nothing to switch to
   const rollbackToRunning =
-    updates.availableUpdate?.type === Updates.UpdateInfoType.ROLLBACK &&
-    updates.currentlyRunning.isEmbeddedLaunch;
-  const isUpdateAvailable = updates.isUpdateAvailable && !rollbackToRunning;
-  const isUpdatePending = updates.isUpdatePending && !rollbackToRunning;
+    isEmbeddedLaunch &&
+    availableUpdate?.type === Updates.UpdateInfoType.ROLLBACK;
+  // such a rollback stays pending even when a newer update is found
+  const isUpdatePending =
+    updates.isUpdatePending &&
+    (!isEmbeddedLaunch ||
+      (!rollbackToRunning &&
+        downloadedUpdate?.updateId === availableUpdate?.updateId));
   const onMobileData = isMobileData(Network.useNetworkState().type);
   const [installing, setInstalling] = useState(false);
   // without it, the store prompt would show before a fitting OTA update is found
@@ -77,7 +83,7 @@ export default function ClientUpdateDialog() {
   let prompt: 'restart' | 'download' | 'store' | null = null;
   if (isUpdatePending) prompt = 'restart';
   else if (isUpdateAvailable) {
-    if (required || onMobileData) prompt = 'download';
+    if (!rollbackToRunning && (required || onMobileData)) prompt = 'download';
   } else if (update && otaChecked) prompt = 'store';
 
   const optionalPromptDue = !required && prompt !== null;
