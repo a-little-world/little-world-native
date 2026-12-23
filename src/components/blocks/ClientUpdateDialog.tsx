@@ -1,5 +1,19 @@
-import { ComponentProps, useEffect, useState } from 'react';
-import { Linking, Modal, Platform, StyleSheet, View } from 'react-native';
+import {
+  ComponentProps,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
+import {
+  AppState,
+  AppStateStatus,
+  Linking,
+  Modal,
+  Platform,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import {
   Button,
@@ -22,6 +36,9 @@ import { checkForUpdate, isMobileData } from '@/src/utils/otaUpdates';
 
 const { ios, android } = environmentNative.storeUrls;
 const STORE_URL = Platform.OS === 'ios' ? ios : android;
+
+const RELOAD_AFTER_BACKGROUND_MS = 30 * 60 * 1000;
+const NOTIFICATION_TAP_WAIT_MS = 1000;
 
 const SECONDARY = 'secondary' as ComponentProps<typeof Button>['appearance'];
 
@@ -79,6 +96,34 @@ export default function ClientUpdateDialog() {
       setInstalling(false);
     }
   };
+
+  const reloadUnlessNotificationTapped = () => {
+    const { inCall: joinedCall, notificationTappedAt } =
+      useClientUpdateStore.getState();
+    const tapped = Date.now() - notificationTappedAt < 5000;
+    if (!joinedCall && !tapped) installOtaUpdate();
+  };
+
+  const backgroundedAt = useRef<number | null>(null);
+  const onAppStateChange = useEffectEvent((state: AppStateStatus) => {
+    if (state === 'background') backgroundedAt.current = Date.now();
+    if (state !== 'active' || backgroundedAt.current === null) return;
+    const backgroundedFor = Date.now() - backgroundedAt.current;
+    backgroundedAt.current = null;
+
+    // may have expired
+    if (snoozed) setSnoozed(null);
+    // a reload would lose the page a tapped notification opens; the tap may arrive late
+    if (isUpdatePending && backgroundedFor >= RELOAD_AFTER_BACKGROUND_MS)
+      setTimeout(reloadUnlessNotificationTapped, NOTIFICATION_TAP_WAIT_MS);
+  });
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', state =>
+      onAppStateChange(state),
+    );
+    return () => subscription.remove();
+  }, []);
 
   const text = required
     ? 'client_update.required_text'

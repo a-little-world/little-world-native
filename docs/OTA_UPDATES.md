@@ -30,13 +30,15 @@ The app asks the user to update in one dialog ([`ClientUpdateDialog`](../src/com
 
 **Later** snoozes optional prompts for 7 days on all the user's devices (web included). Updates still download and apply at the next cold start. No prompt shows during a call.
 
+Apps and browser tabs that stay open also reload into a waiting update when the user returns after at least 30 minutes in the background, unless they are in a call or tapped a notification.
+
 ## Breaking backend changes
 
 1. Deploy the backend so it still serves old clients.
 2. Ship the client: web with that deploy, the app via OTA update (or a store release if native code changed).
 3. Raise the minimum in the backend Django admin -> **Updates** -> **Client minimums**: `frontend_api_level` (`FRONTEND_API_LEVEL` in the frontend) or `app_version`. Older clients are then told the update is required (within a minute).
 
-`app_version` can't exceed the store version, or no app could meet it. The **Refresh store versions** action (select any row) fetches them right away instead of at the next hourly check. Versions are always those of the production apps.
+`app_version` can be set before the release is out, e.g. with the backend deploy: it's enforced once the store has that version. Until then no app version is enforced, including the previous minimum. `frontend_api_level` applies right away. The **Refresh store versions** action (select any row) fetches the store versions right away instead of at the next hourly check. Versions are always those of the production apps.
 
 ## Roll back
 
@@ -50,7 +52,7 @@ Devices only move to updates newer than the one they run, so deleting or editing
 ## Secrets
 
 - Backend: `DJ_EXPO_UPDATES_SIGNING_KEY` (base64 of the private key belonging to [`certs/expo-updates/certificate.pem`](../certs/expo-updates/certificate.pem)), `DJ_EXPO_UPDATES_PUBLISH_TOKEN`. Updates are off until both are set.
-- Backend: `DJ_GOOGLE_PLAY_PUBLISHER_CREDENTIALS` (base64 of a Google service account key with Play Console access). Without it the Android store version stays unknown: no store prompt, and no Android `app_version` can be set.
+- Backend: `DJ_GOOGLE_PLAY_PUBLISHER_CREDENTIALS` (base64 of a Google service account key with Play Console access). Without it the Android store version stays unknown: no store prompt, and an Android `app_version` is never enforced.
 - GitHub: `STAGING_UPDATES_PUBLISH_TOKEN`, `PRODUCTION_UPDATES_PUBLISH_TOKEN` (the backend's publish token).
 
 Apps reject manifests not signed with that key. Replacing the certificate needs a store release; builds with the old one keep accepting only the old key.
