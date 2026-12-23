@@ -55,7 +55,13 @@ const fetchSnoozed = () =>
 export default function ClientUpdateDialog() {
   const { t } = useTranslation();
   const { update, snoozed, inCall, setSnoozed } = useClientUpdateStore();
-  const { isUpdateAvailable, isUpdatePending } = Updates.useUpdates();
+  const updates = Updates.useUpdates();
+  // the backend also sends rollbacks to embedded launches: nothing to switch to
+  const rollbackToRunning =
+    updates.availableUpdate?.type === Updates.UpdateInfoType.ROLLBACK &&
+    updates.currentlyRunning.isEmbeddedLaunch;
+  const isUpdateAvailable = updates.isUpdateAvailable && !rollbackToRunning;
+  const isUpdatePending = updates.isUpdatePending && !rollbackToRunning;
   const onMobileData = isMobileData(Network.useNetworkState().type);
   const [installing, setInstalling] = useState(false);
   // without it, the store prompt would show before a fitting OTA update is found
@@ -82,10 +88,6 @@ export default function ClientUpdateDialog() {
       .then(setSnoozed)
       .catch(() => setSnoozed(false));
   }, [optionalPromptDue, snoozed, setSnoozed]);
-
-  const visible =
-    !inCall &&
-    (required ? prompt !== null : optionalPromptDue && snoozed === false);
 
   const later = () => {
     setSnoozed(true);
@@ -130,6 +132,10 @@ export default function ClientUpdateDialog() {
     return () => subscription.remove();
   }, []);
 
+  if (!prompt) return null;
+
+  const visible = !inCall && (required || snoozed === false);
+
   const requiredText =
     prompt === 'store'
       ? 'client_update.required_text'
@@ -140,7 +146,7 @@ export default function ClientUpdateDialog() {
         restart: 'client_update.ready_text',
         download: 'client_update.mobile_data_text',
         store: 'client_update.available_text',
-      }[prompt ?? 'store'];
+      }[prompt];
 
   return (
     <Modal

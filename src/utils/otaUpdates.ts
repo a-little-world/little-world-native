@@ -16,13 +16,14 @@ let running: Promise<void> | null = null;
 export const isMobileData = (type?: Network.NetworkStateType) =>
   type === Network.NetworkStateType.CELLULAR;
 
-async function checkAndDownload(onMobileData: boolean) {
+async function checkAndDownload(allowMobileData: boolean) {
   try {
     const { isAvailable, isRollBackToEmbedded } =
       await Updates.checkForUpdateAsync();
     if (!isAvailable && !isRollBackToEmbedded) return;
     const { type } = await Network.getNetworkStateAsync();
-    if (isMobileData(type) && !onMobileData) return;
+    // a rollback is only a small directive
+    if (isMobileData(type) && !allowMobileData && !isRollBackToEmbedded) return;
     await Updates.fetchUpdateAsync();
   } catch (error) {
     // mostly offline devices
@@ -35,8 +36,8 @@ async function checkAndDownload(onMobileData: boolean) {
 }
 
 // one at a time; callers during a run wait for it
-function runOnce(onMobileData: boolean) {
-  running ??= checkAndDownload(onMobileData).finally(() => {
+function runOnce(allowMobileData: boolean) {
+  running ??= checkAndDownload(allowMobileData).finally(() => {
     running = null;
   });
   return running;
