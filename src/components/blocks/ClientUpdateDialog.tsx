@@ -118,7 +118,11 @@ export default function ClientUpdateDialog() {
     // may have changed on another device or expired
     if (snoozed !== null)
       fetchSnoozed()
-        .then(setSnoozed)
+        .then(result => {
+          // "Later" may have been clicked meanwhile
+          if (useClientUpdateStore.getState().snoozed === snoozed)
+            setSnoozed(result);
+        })
         .catch(() => null);
     // let a tapped notification open its page first, the restart returns to it
     if (isUpdatePending && backgroundedFor >= RELOAD_AFTER_BACKGROUND_MS)
