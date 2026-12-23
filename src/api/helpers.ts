@@ -190,8 +190,7 @@ async function apiFetchOnce<T = any>(
   if (Platform.OS !== 'web') {
     defaultHeaders['X-Client-Platform'] = Platform.OS;
     defaultHeaders['X-Client-Version'] = Constants.expoConfig?.version ?? '';
-    if (Updates.runtimeVersion)
-      defaultHeaders['X-Client-Runtime-Version'] = Updates.runtimeVersion;
+    defaultHeaders['X-Client-Runtime-Version'] = Updates.runtimeVersion ?? '';
   }
   if (environment.allowNgrokRequests) {
     defaultHeaders['ngrok-skip-browser-warning'] = '69420';

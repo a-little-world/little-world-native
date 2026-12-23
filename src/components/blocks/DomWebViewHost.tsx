@@ -43,7 +43,7 @@ const { applicationId, nativeApplicationVersion, nativeBuildVersion } =
 const sentryConfig: WebViewSentryConfig = {
   release: `${applicationId}@${nativeApplicationVersion}+${nativeBuildVersion}`,
   dist: String(nativeBuildVersion),
-  updateId: Updates.updateId?.toLowerCase() ?? null,
+  updateId: Updates.updateId,
 };
 
 export default function DomWebViewHost() {
