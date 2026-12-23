@@ -141,6 +141,7 @@ Add `-d` to pick a device.
 
 - pick profile, backend URL and platforms
 - `buildLocally`: build in the GitHub runner instead of on EAS
+- `otaUpdates`: let the build receive [OTA updates](OTA_UPDATES.md#which-apps-receive-an-update), only from the chosen backend URL
 
 On PRs, adding the label `build-android` or `build-ios` builds that platform on every push (`staging` profile against `https://stage.little-world.com`).
 

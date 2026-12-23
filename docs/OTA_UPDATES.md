@@ -1,12 +1,12 @@
 # OTA updates
 
-JS-only changes (app and `frontend/`) reach installed apps without a store release. The backend serves them (`updates` app in little-world-backend, [expo-updates protocol](https://docs.expo.dev/technical-specs/expo-updates-1/)). Apps check on launch, when they return to the foreground, when they join Wi-Fi and when an API response names a new update in `X-Latest-Ota-Update` within a minute of publishing ([`otaUpdates.ts`](../src/utils/otaUpdates.ts)). They download in the background except on mobile data, offer to restart once downloaded ([update prompt](#update-prompt)) and otherwise apply the update at the next cold start.
+JS-only changes (app and `frontend/`) reach installed apps without a store release. The backend serves them ([`updates` app](https://github.com/a-little-world/little-world-backend/blob/main/dev/docs/ota_updates.md), [expo-updates protocol](https://docs.expo.dev/technical-specs/expo-updates-1/)). Apps check on launch, when they return to the foreground, when they join Wi-Fi and when an API response names a new update in `X-Latest-Ota-Update` within a minute of publishing ([`otaUpdates.ts`](../src/utils/otaUpdates.ts)). They download in the background except on mobile data, offer to restart once downloaded ([update prompt](#update-prompt)) and otherwise apply the update at the next cold start.
 
 ## Which apps receive an update
 
 An update only reaches builds with the same runtime version: the [fingerprint](https://docs.expo.dev/versions/latest/sdk/fingerprint/) of everything that goes into the native build (native modules, config plugins, `app.config.ts`, `environment.ts`, patches, …). Version and build numbers, npm scripts, `.gitignore` and `eas.json` are left out ([`fingerprint.config.js`](../fingerprint.config.js)). After such a change, ship a store release first: the workflow refuses to publish when no finished store build of the environment has the update's runtime version.
 
-Test builds from [`build-application.yml`](../.github/workflows/build-application.yml) have updates turned off, so they keep the JS they were built with. To test OTA updates, start it manually with `otaUpdates` on and `baseUrl` pointing at the backend that serves them.
+Test builds from [`build-application.yml`](../.github/workflows/build-application.yml) have updates turned off, so they keep the JS they were built with. To test OTA updates, start it manually with `otaUpdates` on and `baseUrl` pointing at the backend that serves them. The URL is part of the runtime version, so updates for that build must be exported with the same one.
 
 ## Publish
 
