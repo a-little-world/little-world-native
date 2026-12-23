@@ -101,6 +101,7 @@ export default function ClientUpdateDialog() {
       await restartIntoUpdate();
     } catch (error) {
       Sentry.captureException(error);
+    } finally {
       setInstalling(false);
     }
   };
@@ -119,9 +120,7 @@ export default function ClientUpdateDialog() {
         .catch(() => null);
     // let a tapped notification open its page first, the restart returns to it
     if (isUpdatePending && backgroundedFor >= RELOAD_AFTER_BACKGROUND_MS)
-      setTimeout(() => {
-        if (!useClientUpdateStore.getState().inCall) installOtaUpdate();
-      }, NOTIFICATION_NAVIGATION_MS);
+      setTimeout(installOtaUpdate, NOTIFICATION_NAVIGATION_MS);
   });
 
   useEffect(() => {
@@ -148,7 +147,7 @@ export default function ClientUpdateDialog() {
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={required ? undefined : later}
+      onRequestClose={required || installing ? undefined : later}
     >
       <View style={styles.backdrop}>
         <Card>
@@ -164,7 +163,11 @@ export default function ClientUpdateDialog() {
           </CardContent>
           <CardFooter>
             {!required && (
-              <Button appearance={SECONDARY} onPress={later}>
+              <Button
+                appearance={SECONDARY}
+                disabled={installing}
+                onPress={later}
+              >
                 <Text>{t('client_update.later')}</Text>
               </Button>
             )}

@@ -222,6 +222,8 @@ export function DomCommunicationProvider({
         }
         case 'WEBVIEW_READY': {
           useWebViewStore.setState({ ready: true });
+          // a new page is not in a call; the old one may have died in one
+          useClientUpdateStore.getState().setInCall(false);
           // new page (reload, remount, killed renderer): anything still pending never reached it
           pendingRequests.forEach(({ message: pending }) =>
             domRef.current?.sendMessageToDom(pending),

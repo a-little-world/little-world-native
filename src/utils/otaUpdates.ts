@@ -5,6 +5,7 @@ import * as Network from 'expo-network';
 import * as Updates from 'expo-updates';
 
 import * as SecureStore from '@/src/helpers/secureStore';
+import { useClientUpdateStore } from '@/src/store/clientUpdateStore';
 import { domCommunicationStore } from '@/src/store/domCommunicationStore';
 import { useWebViewStore } from '@/src/store/webViewStore';
 
@@ -60,6 +61,9 @@ async function getCurrentPath(): Promise<string | undefined> {
 
 // the webview would start on the home page
 export async function restartIntoUpdate() {
+  // reloadAsync waits for a running check or download, a call may start meanwhile
+  await running;
+  if (useClientUpdateStore.getState().inCall) return;
   try {
     const path = await getCurrentPath();
     if (path) await SecureStore.setItemAsync(PATH_BEFORE_RESTART_KEY, path);
