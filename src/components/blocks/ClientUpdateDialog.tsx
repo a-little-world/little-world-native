@@ -46,6 +46,11 @@ const NOTIFICATION_NAVIGATION_MS = 1000;
 
 const SECONDARY = 'secondary' as ComponentProps<typeof Button>['appearance'];
 
+const fetchSnoozed = () =>
+  apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT).then(
+    response => response.snoozed,
+  );
+
 // an OTA update for this binary comes first; the store only for what OTA can't ship
 export default function ClientUpdateDialog() {
   const { t } = useTranslation();
@@ -73,8 +78,8 @@ export default function ClientUpdateDialog() {
 
   useEffect(() => {
     if (!optionalPromptDue || snoozed !== null) return;
-    apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
-      .then(response => setSnoozed(response.snoozed))
+    fetchSnoozed()
+      .then(setSnoozed)
       .catch(() => setSnoozed(false));
   }, [optionalPromptDue, snoozed, setSnoozed]);
 
@@ -109,8 +114,8 @@ export default function ClientUpdateDialog() {
 
     // may have expired
     if (snoozed)
-      apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
-        .then(response => setSnoozed(response.snoozed))
+      fetchSnoozed()
+        .then(setSnoozed)
         .catch(() => null);
     // let a tapped notification open its page first, the restart returns to it
     if (isUpdatePending && backgroundedFor >= RELOAD_AFTER_BACKGROUND_MS)
