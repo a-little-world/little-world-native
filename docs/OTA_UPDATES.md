@@ -32,13 +32,21 @@ The app asks the user to update in one dialog ([`ClientUpdateDialog`](../src/com
 
 Apps and browser tabs that stay open also reload into a waiting update when the user returns after at least 30 minutes in the background, unless they are in a call or tapped a notification.
 
-## Breaking backend changes
+## Force an update
 
-1. Deploy the backend so it still serves old clients.
-2. Ship the client: web with that deploy, the app via OTA update (or a store release if native code changed).
-3. Raise the minimum in the backend Django admin -> **Updates** -> **Client minimums**: `frontend_api_level` (`FRONTEND_API_LEVEL` in the frontend) or `app_version`. Older clients are then told the update is required (within a minute).
+For breaking backend changes and urgent fixes, set the oldest allowed clients in the backend Django admin -> **Updates** -> **Client minimums**. This can happen before the update is out, e.g. with the backend deploy: older clients are only told the update is required once they can get it.
 
-`app_version` can be set before the release is out, e.g. with the backend deploy: it's enforced once the store has that version. Until then no app version is enforced, including the previous minimum. `frontend_api_level` applies right away. The **Refresh store versions** action (select any row) fetches the store versions right away instead of at the next hourly check. Versions are always those of the production apps.
+| Minimum                                  | Clients      | Enforced                                                                               |
+| ---------------------------------------- | ------------ | -------------------------------------------------------------------------------------- |
+| `frontend_api_level`                     | web          | right away, so set it with or after the deploy                                         |
+| `frontend_api_level`                     | iOS, Android | once the newest OTA update for their platform and runtime version has it               |
+| `ios_app_version`, `android_app_version` | that app     | once the store has that version; until then the previous minimum isn't enforced either |
+
+1. Raise `FRONTEND_API_LEVEL` in the frontend ([`clientUpdate.ts`](../frontend/src/features/stores/clientUpdate.ts)) as part of the change.
+2. Set `frontend_api_level` to the same value. If native code changed, also set the app versions: apps with an older runtime version don't receive the OTA update.
+3. Keep serving old clients until the minimums are enforced.
+
+The **Refresh store versions** action (select the row) fetches the store versions right away instead of at the next hourly check. Versions are always those of the production apps.
 
 ## Roll back
 
@@ -52,7 +60,7 @@ Devices only move to updates newer than the one they run, so deleting or editing
 ## Secrets
 
 - Backend: `DJ_EXPO_UPDATES_SIGNING_KEY` (base64 of the private key belonging to [`certs/expo-updates/certificate.pem`](../certs/expo-updates/certificate.pem)), `DJ_EXPO_UPDATES_PUBLISH_TOKEN`. Updates are off until both are set.
-- Backend: `DJ_GOOGLE_PLAY_PUBLISHER_CREDENTIALS` (base64 of a Google service account key with Play Console access). Without it the Android store version stays unknown: no store prompt, and an Android `app_version` is never enforced.
+- Backend: `DJ_GOOGLE_PLAY_PUBLISHER_CREDENTIALS` (base64 of a Google service account key with Play Console access). Without it the Android store version stays unknown: no store prompt, and `android_app_version` is never enforced.
 - GitHub: `STAGING_UPDATES_PUBLISH_TOKEN`, `PRODUCTION_UPDATES_PUBLISH_TOKEN` (the backend's publish token).
 
 Apps reject manifests not signed with that key. Replacing the certificate needs a store release; builds with the old one keep accepting only the old key.

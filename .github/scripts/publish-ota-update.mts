@@ -8,6 +8,8 @@ import path from 'node:path';
 
 import { getConfig } from 'expo/config/index.js';
 
+import { FRONTEND_API_LEVEL } from '../../frontend/src/features/stores/clientUpdate.ts';
+
 type Platform = 'android' | 'ios';
 type ExportMetadata = {
   fileMetadata: Record<
@@ -80,6 +82,7 @@ const updates = (Object.keys(metadata.fileMetadata) as Platform[]).map(
 const payload = JSON.stringify({
   message: UPDATE_MESSAGE,
   gitCommit: GITHUB_SHA,
+  frontendApiLevel: FRONTEND_API_LEVEL,
   expoClient: getConfig('.', { isPublicConfig: true }).exp,
   updates,
 });
