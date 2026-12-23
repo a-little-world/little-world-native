@@ -4,7 +4,7 @@ JS-only changes (app and `frontend/`) reach installed apps without a store relea
 
 ## Which apps receive an update
 
-An update only reaches builds with the same runtime version: the [fingerprint](https://docs.expo.dev/versions/latest/sdk/fingerprint/) of everything that goes into the native build (native modules, config plugins, `app.config.ts`, `environment.ts`, patches, …). Version and build numbers, npm scripts, `.gitignore` and `eas.json` are left out ([`fingerprint.config.js`](../fingerprint.config.js)). After such a change, ship a store release first: the workflow refuses to publish when no finished store build of the environment has the update's runtime version.
+An update only reaches builds with the same runtime version: the [fingerprint](https://docs.expo.dev/versions/latest/sdk/fingerprint/) of everything that goes into the native build (native modules, config plugins, `app.config.ts`, `environment.ts`, patches, …). Version and build numbers, npm scripts, `.gitignore` and `eas.json` are left out ([`fingerprint.config.js`](../fingerprint.config.js)). After such a change, ship a store release first.
 
 ## Publish
 
@@ -21,7 +21,7 @@ The workflow exports the bundles, uploads the source maps to Sentry and publishe
 - The app reports the update's version (`APP_VERSION`) from then on. So it counts as that version for the store prompt and the minimum app versions.
 - Sentry events keep the release of the installed binary and carry the `expo.updates.update_id` tag.
 
-It checks that a finished build of that environment has the runtime version (see above), but can't know whether that build is already in the stores: see [Production](../README.md#production), step 4.
+It refuses to publish when no finished build of that environment has the update's runtime version, but can't know whether that build is already in the stores: see [Production](../README.md#production), step 4.
 
 ### Hotfix while `main` has native changes
 

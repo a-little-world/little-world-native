@@ -106,7 +106,7 @@ After a store release with a new runtime version, older apps keep working but no
 1. Merge PRs with conventional titles. release-please keeps a **Release PR** open that bumps `APP_VERSION` in [`app.config.ts`](app.config.ts) and updates [`CHANGELOG.md`](CHANGELOG.md).
 2. Merge the Release PR. release-please tags the commit and publishes GitHub release `vX.Y.Z`.
 3. [`production-release.yml`](.github/workflows/production-release.yml) builds both platforms (`production` EAS profile), uploads them to App Store Connect and the Play internal track, attaches the `.ipa`, `.aab` and a [signed APK](#verifying-the-android-apk) to the release and notifies Sentry.
-4. Compare the runtime version of the new production build with the one of the version in the stores, per platform. It is the build's fingerprint: Expo dashboard -> Builds, or the `Fingerprint` line of `pnpm exec eas build:list --build-profile production --status finished --limit <n>`.
+4. Compare the runtime version of the new production build with the one of the version in the stores, per platform: the `Runtime Version` line of `pnpm exec eas build:list --build-profile production --status finished --limit <n>`, or the Expo dashboard. Builds without one were made before OTA support and can't receive updates, so the first release needs the stores.
    - Same: run the [OTA workflow](docs/OTA_UPDATES.md#publish) on tag `vX.Y.Z`. Releasing the build in the stores is then optional, but do it now and then so that new installs don't start with an old version.
    - Different: release it in the stores ([STORE_RELEASE.md](docs/STORE_RELEASE.md)).
 
