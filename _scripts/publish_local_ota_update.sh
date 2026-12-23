@@ -57,5 +57,5 @@ bash .github/actions/setup-build-workspace/patch_env.sh environment.ts \
 cp environments/env.staging.ts environments/env.ts
 
 # updates store assets flat under md5 names, so webview chunks loaded by path would be missing
-EXPO_NO_BUNDLE_SPLITTING=1 EXPO_PUBLIC_SENTRY_ENABLED=true pnpm exec expo export "${PLATFORM_FLAGS[@]}" --output-dir "$WORK_DIR/dist"
+EXPO_NO_BUNDLE_SPLITTING=1 pnpm exec expo export "${PLATFORM_FLAGS[@]}" --output-dir "$WORK_DIR/dist"
 BASE_URL="$PUBLISH_URL" node .github/scripts/publish-ota-update.mts "$WORK_DIR/dist"

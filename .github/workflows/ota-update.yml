@@ -27,21 +27,16 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BASE_URL: ${{ inputs.environment == 'production' && 'https://little-world.com' || 'https://stage.little-world.com' }}
-      # as in eas.json and the release builds: config and bundle must match the store builds,
-      # or the runtime version differs and no installed app receives the update
-      IS_CI_BUILD: 'true'
-      EXPO_PUBLIC_SENTRY_ENABLED: 'true'
     steps:
-      # same sources as the store builds of that environment
       - name: Check ref
-        if: >-
-          ${{ !((inputs.environment == 'staging' && github.ref == 'refs/heads/main') ||
-          (inputs.environment == 'production' &&
-            (github.ref == 'refs/heads/production' || startsWith(github.ref, 'refs/tags/v')))) }}
         env:
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
-          echo "::error::$ENVIRONMENT updates are published from main (staging) or production / a vX.Y.Z tag (production), not $GITHUB_REF"
+          case "$ENVIRONMENT $GITHUB_REF" in
+            *-beta.*) ;;
+            'staging refs/heads/main' | 'production refs/tags/v'*) exit 0 ;;
+          esac
+          echo "::error::Publish staging from main and production from a release tag, not $GITHUB_REF"
           exit 1
 
       - name: Create app token
@@ -84,5 +79,4 @@ jobs:
           UPDATES_PUBLISH_TOKEN: ${{ inputs.environment == 'production' && secrets.PRODUCTION_UPDATES_PUBLISH_TOKEN || secrets.STAGING_UPDATES_PUBLISH_TOKEN }}
           UPDATE_MESSAGE: ${{ inputs.message }}
           BUILD_PROFILE: ${{ inputs.environment }}
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: node .github/scripts/publish-ota-update.mts dist

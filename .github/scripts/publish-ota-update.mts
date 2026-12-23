@@ -37,8 +37,7 @@ function assetReference(filePath: string) {
   const contents = readFileSync(absolutePath);
   const hash = createHash('sha256').update(contents).digest('base64url');
   filesByHash.set(hash, absolutePath);
-  // devices reuse a stored asset with the same key, so it must change with the contents.
-  // the launch bundle's file name doesn't; the others are named by this md5, which bundles load them by
+  // devices cache assets by key, so it must change with the contents; bundles load assets by this md5
   return { hash, key: createHash('md5').update(contents).digest('hex') };
 }
 
