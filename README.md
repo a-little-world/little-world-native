@@ -85,12 +85,34 @@ Three variants, each a separate store app:
 
 Beta and prod are independent tracks. A beta release does not touch `main` or bump the version.
 
+### Store release or OTA update?
+
+| Kind of change                                                                                                                                      | Release with                              |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Only JS/TS, translations or images, here or in `frontend/`                                                                                          | [OTA update](docs/OTA_UPDATES.md#publish) |
+| Anything native: Expo SDK, packages with native code, `app.config.ts`, `environments/`, `modules/`, `plugins/`, `patches/`, app icon, splash screen | Store release                             |
+
+|         | OTA update                                                                                                                                       | Store release                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Review  | none                                                                                                                                             | Apple / Google                                                                               |
+| Reaches | installed apps with the same runtime version: open ones within minutes, others when next opened                                                  | users through the stores. Older apps show a prompt with the store link once the store has it |
+| Applied | downloaded in the background, then the app offers a restart. On mobile data it asks before downloading. Otherwise applied at the next cold start | users update the app                                                                         |
+| Undo    | right away in the backend admin ([Roll back](docs/OTA_UPDATES.md#roll-back))                                                                     | needs a new release                                                                          |
+
+After a store release with a new runtime version, older apps keep working but no longer receive OTA updates made for the new one.
+
 ### Production
 
 1. Merge PRs with conventional titles. release-please keeps a **Release PR** open that bumps `APP_VERSION` in [`app.config.ts`](app.config.ts) and updates [`CHANGELOG.md`](CHANGELOG.md).
 2. Merge the Release PR. release-please tags the commit and publishes GitHub release `vX.Y.Z`.
 3. [`production-release.yml`](.github/workflows/production-release.yml) builds both platforms (`production` EAS profile), uploads them to App Store Connect and the Play internal track, attaches the `.ipa`, `.aab` and a [signed APK](#verifying-the-android-apk) to the release and notifies Sentry.
-4. Release in the store portals: [STORE_RELEASE.md](docs/STORE_RELEASE.md).
+4. Compare the runtime version of the new production build with the one of the version in the stores, per platform. It is the build's fingerprint: Expo dashboard -> Builds, or the `Fingerprint` line of `pnpm exec eas build:list --build-profile production --status finished --limit <n>`.
+   - Same: run the [OTA workflow](docs/OTA_UPDATES.md#publish) on tag `vX.Y.Z`. Releasing the build in the stores is then optional, but do it now and then so that new installs don't start with an old version.
+   - Different: release it in the stores ([STORE_RELEASE.md](docs/STORE_RELEASE.md)).
+
+   iOS and Android can differ. Then do both.
+
+5. If older clients must update (breaking backend change, urgent fix), set the client minimums: [Force an update](docs/OTA_UPDATES.md#force-an-update).
 
 `production-release.yml` can also be started manually (**Run workflow**, optional `baseUrl`) or by pushing to the `production` branch. Only use these if the Release PR or release-please is broken: they skip release-please, so there's no version bump, changelog entry or GitHub release (and no APK attached). The build number is derived from the version, so the stores reject a build of an already uploaded version.
 
@@ -100,6 +122,8 @@ Beta and prod are independent tracks. A beta release does not touch `main` or bu
 2. Builds with the `staging` EAS profile (optional `baseUrl` input, default `https://stage.little-world.com`), submits to TestFlight + Play internal, attaches the `.ipa`, `.aab` and a signed APK to pre-release `vX.Y.Z-beta.<run>`.
 
 Can be run any number of times between production releases.
+
+JS-only changes can also be sent to installed beta apps with the [OTA workflow](docs/OTA_UPDATES.md#publish) (environment `staging`, on `main`).
 
 ### Version and build numbers
 

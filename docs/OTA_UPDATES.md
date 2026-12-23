@@ -6,16 +6,32 @@ JS-only changes (app and `frontend/`) reach installed apps without a store relea
 
 An update only reaches builds with the same runtime version: the [fingerprint](https://docs.expo.dev/versions/latest/sdk/fingerprint/) of everything that goes into the native build (native modules, config plugins, `app.config.ts`, `environment.ts`, patches, …). Version and build numbers, npm scripts, `.gitignore` and `eas.json` are left out ([`fingerprint.config.js`](../fingerprint.config.js)). After such a change, ship a store release first: the workflow refuses to publish when no finished store build of the environment has the update's runtime version.
 
-Test builds from [`build-application.yml`](../.github/workflows/build-application.yml) have updates turned off, so they keep the JS they were built with. To test OTA updates, start it manually with `otaUpdates` on and `baseUrl` pointing at the backend that serves them. The URL is part of the runtime version, so updates for that build must be exported with the same one.
-
 ## Publish
 
 GitHub -> Actions -> **OTA Update** -> **Run workflow**:
 
-- `staging`: run on `main`.
-- `production`: run on `production` or a release tag (`vX.Y.Z`).
+- Use workflow from: `main` for staging, `production` or a release tag (`vX.Y.Z`) for production.
+- `environment`: `staging` or `production`, the backend whose apps receive the update.
+- `message`: what the update changes. Shown in the backend admin and in Slack.
 
-The workflow exports the bundles, uploads the source maps to Sentry and publishes one update per platform. Sentry events carry the `expo.updates.update_id` tag.
+The workflow exports the bundles, uploads the source maps to Sentry and publishes one update per platform. Then:
+
+- The backend serves it and notifies the security channel in Slack.
+- Apps pick it up, see the intro and [Update prompt](#update-prompt).
+- The app reports the update's version (`APP_VERSION`) from then on. So it counts as that version for the store prompt and the minimum app versions.
+- Sentry events keep the release of the installed binary and carry the `expo.updates.update_id` tag.
+
+It checks that a finished build of that environment has the runtime version (see above), but can't know whether that build is already in the stores: see [Production](../README.md#production), step 4.
+
+### Hotfix while `main` has native changes
+
+An update from `main` wouldn't reach the apps in the stores: its runtime version differs.
+
+1. Branch off the tag of the version in the stores.
+2. Cherry-pick the fix. For a frontend fix, point `frontend/` to a pushed commit that has it.
+3. Tag it `vX.Y.Z-ota.1`, push the tag and run the workflow on it.
+
+The fix must also be in `main`.
 
 ## Update prompt
 
@@ -57,10 +73,19 @@ Backend Django admin -> **Updates** -> select update(s) -> action:
 
 Devices only move to updates newer than the one they run, so deleting or editing an update would not undo anything. Both actions publish a new one.
 
+## Test locally
+
+Test builds from [`build-application.yml`](../.github/workflows/build-application.yml) have updates turned off, so they keep the JS they were built with. To test updates:
+
+1. Backend `.env`: `DJ_EXPO_UPDATES_SIGNING_KEY` (ask the team) and `DJ_EXPO_UPDATES_PUBLISH_TOKEN=dev-token`. The backend must be reachable from the phone.
+2. Start **Build Application** with profile `staging`, `otaUpdates` on and `baseUrl` = that URL. The URL is part of the runtime version.
+3. Publish with the same base URL: `_scripts/publish_local_ota_update.sh <base-url> [android|ios]...`. Run it without arguments for its options.
+
+The dev backend deletes all OTA updates on start. Expo doesn't support OTA updates in development builds.
+
 ## Secrets
 
-- Backend: `DJ_EXPO_UPDATES_SIGNING_KEY` (base64 of the private key belonging to [`certs/expo-updates/certificate.pem`](../certs/expo-updates/certificate.pem)), `DJ_EXPO_UPDATES_PUBLISH_TOKEN`. Updates are off until both are set.
-- Backend: `DJ_GOOGLE_PLAY_PUBLISHER_CREDENTIALS` (base64 of a Google service account key with Play Console access). Without it the Android store version stays unknown: no store prompt, and `android_app_version` is never enforced.
+- Backend: see its [README](https://github.com/a-little-world/little-world-backend/blob/main/back/updates/README.md#settings).
 - GitHub: `STAGING_UPDATES_PUBLISH_TOKEN`, `PRODUCTION_UPDATES_PUBLISH_TOKEN` (the backend's publish token).
 
-Apps reject manifests not signed with that key. Replacing the certificate needs a store release; builds with the old one keep accepting only the old key.
+Apps reject manifests not signed with the private key belonging to [`certs/expo-updates/certificate.pem`](../certs/expo-updates/certificate.pem). Replacing the certificate needs a store release; builds with the old one keep accepting only the old key.

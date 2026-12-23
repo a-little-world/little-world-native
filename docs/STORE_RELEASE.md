@@ -1,5 +1,7 @@
 # Store release
 
+For JS-only changes, see [Store release or OTA update?](../README.md#store-release-or-ota-update).
+
 Steps in the store portals after [`production-release.yml`](../.github/workflows/production-release.yml) has finished (see [Releases](../README.md#production)). The workflow only uploads the builds. Nothing reaches users until it's released here.
 
 Release notes for both stores: the version's section in [`CHANGELOG.md`](../CHANGELOG.md) / the GitHub release, rewritten for users, in English and German.
@@ -28,3 +30,9 @@ Release notes for both stores: the version's section in [`CHANGELOG.md`](../CHAN
 5. **Next** -> check errors and warnings -> **Save** -> **Send changes for review** (in **Publishing overview** if managed publishing is on).
 6. After approval, if managed publishing is on: **Publishing overview** -> **Publish changes**.
 7. Staged rollout: once Sentry looks fine, **Releases** -> **Manage rollout** -> **Update rollout** to increase the percentage, up to 100%. **Halt rollout** stops it if needed.
+
+## After the release
+
+The backend checks the stores hourly and then prompts users of older apps ([update prompt](OTA_UPDATES.md#update-prompt)). On iOS as soon as the version is released, also during a phased release. On Android only once the rollout is at 100%.
+
+To make the update mandatory, set the client minimums: [Force an update](OTA_UPDATES.md#force-an-update).
