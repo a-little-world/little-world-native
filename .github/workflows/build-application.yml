@@ -53,11 +53,11 @@ jobs:
         contains(github.event.pull_request.labels.*.name, 'build-android')) ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.buildAndroid == 'true')
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     concurrency:
       group: staging-build-android-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true
     env:
-      GRADLE_OPTS: -Xmx16g
       NODE_OPTIONS: --max_old_space_size=16384
       IS_CI_BUILD: 'true'
       PROFILE: ${{ github.event.inputs.profile || 'staging' }}
@@ -104,6 +104,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Raise Gradle memory limits
+        if: env.BUILD_LOCALLY == 'true'
+        run: |
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> ~/.gradle/gradle.properties
 
       - name: Disable Sentry source map upload
         if: github.event_name == 'workflow_dispatch'
