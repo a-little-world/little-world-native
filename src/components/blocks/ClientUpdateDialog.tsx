@@ -10,32 +10,28 @@ import {
   Text,
 } from '@a-little-world/little-world-design-system-native';
 import * as Sentry from '@sentry/react-native';
-import Constants from 'expo-constants';
 import * as Network from 'expo-network';
 import * as Updates from 'expo-updates';
 import { useTranslation } from 'react-i18next';
 
+import environmentNative from '@/environments/env';
 import { SNOOZE_UPDATE_PROMPTS_ENDPOINT } from '@/src/api';
 import { apiFetch } from '@/src/api/helpers';
 import { useClientUpdateStore } from '@/src/store/clientUpdateStore';
 import { checkForUpdate, isMobileData } from '@/src/utils/otaUpdates';
 
-const STORE_URL =
-  Platform.OS === 'ios'
-    ? 'https://apps.apple.com/app/id6751417631'
-    : `https://play.google.com/store/apps/details?id=${Constants.expoConfig?.android?.package}`;
+const { ios, android } = environmentNative.storeUrls;
+const STORE_URL = Platform.OS === 'ios' ? ios : android;
 
 const SECONDARY = 'secondary' as ComponentProps<typeof Button>['appearance'];
 
 // an OTA update for this binary comes first; the store only for what OTA can't ship
 export default function ClientUpdateDialog() {
   const { t } = useTranslation();
-  const { update, dismissed, inCall, dismiss } = useClientUpdateStore();
+  const { update, snoozed, inCall, setSnoozed } = useClientUpdateStore();
   const { isUpdateAvailable, isUpdatePending } = Updates.useUpdates();
   const onMobileData = isMobileData(Network.useNetworkState().type);
   const [installing, setInstalling] = useState(false);
-  // asked only once a prompt is due: 'later' on any of the user's devices
-  const [snoozed, setSnoozed] = useState<boolean | null>(null);
   // without it, the store prompt would show before a fitting OTA update is found
   const [otaChecked, setOtaChecked] = useState(!Updates.isEnabled);
   const required = update === 'required';
@@ -52,22 +48,22 @@ export default function ClientUpdateDialog() {
     if (required || onMobileData) prompt = 'download';
   } else if (update && otaChecked) prompt = 'store';
 
-  const optionalPromptDue = !required && !dismissed && prompt !== null;
+  const optionalPromptDue = !required && prompt !== null;
 
   useEffect(() => {
     if (!optionalPromptDue || snoozed !== null) return;
     apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
       .then(response => setSnoozed(response.snoozed))
       .catch(() => setSnoozed(false));
-  }, [optionalPromptDue, snoozed]);
+  }, [optionalPromptDue, snoozed, setSnoozed]);
 
   const visible =
     !inCall &&
     (required ? prompt !== null : optionalPromptDue && snoozed === false);
 
   const later = () => {
-    dismiss();
-    // still dismissed for this session if it fails
+    setSnoozed(true);
+    // still snoozed for this session if it fails
     apiFetch(SNOOZE_UPDATE_PROMPTS_ENDPOINT, { method: 'POST' }).catch(
       () => null,
     );

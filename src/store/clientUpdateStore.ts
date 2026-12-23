@@ -4,22 +4,23 @@ type ClientUpdate = 'available' | 'required';
 
 type ClientUpdateState = {
   update: ClientUpdate | null;
-  dismissed: boolean;
+  // 'later' on any of the user's devices; null until asked
+  snoozed: boolean | null;
   inCall: boolean;
   reportUpdate(update: string | null): void;
-  dismiss(): void;
+  setSnoozed(snoozed: boolean): void;
   setInCall(inCall: boolean): void;
 };
 
 export const useClientUpdateStore = create<ClientUpdateState>(set => ({
   update: null,
-  dismissed: false,
+  snoozed: null,
   inCall: false,
   reportUpdate: update => {
     if (update === 'required') set({ update });
     else if (update === 'available')
       set(state => ({ update: state.update ?? update }));
   },
-  dismiss: () => set({ dismissed: true }),
+  setSnoozed: snoozed => set({ snoozed }),
   setInCall: inCall => set({ inCall }),
 }));

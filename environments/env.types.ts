@@ -6,6 +6,7 @@ export interface EnvironmentNative {
   googleServiceInfoFileIOS: string;
   googleServiceInfoFileAndroid: string;
   appleEnvironment: 'development' | 'production';
+  storeUrls: { ios: string; android: string };
   sentryProject?: string;
   sentryUrl?: string;
   integrityBypassToken?: string;

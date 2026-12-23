@@ -8,6 +8,11 @@ const environmentNative: EnvironmentNative = {
   googleServiceInfoFileIOS: './certs/google/GoogleService-Info-staging.plist',
   googleServiceInfoFileAndroid: './certs/google/google-services-staging.json',
   appleEnvironment: 'production',
+  storeUrls: {
+    ios: 'https://beta.itunes.apple.com/v1/app/6787037898',
+    android:
+      'https://play.google.com/store/apps/details?id=com.littleworld.littleworldapp.beta',
+  },
   sentryProject: 'lw-staging-native',
   sentryUrl:
     'https://7e10fe05f019ff371532eacc968a552c@o4506032071507968.ingest.us.sentry.io/4511608020860928',
