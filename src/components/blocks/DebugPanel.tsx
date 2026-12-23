@@ -334,6 +334,7 @@ function OtaUpdates() {
     downloadedUpdate,
     isChecking,
     isDownloading,
+    isUpdateAvailable,
     isUpdatePending,
     checkError,
     downloadError,
@@ -351,6 +352,7 @@ function OtaUpdates() {
   else if (isUpdatePending)
     status = `ready: ${downloadedUpdate?.updateId ?? 'roll back to embedded'}`;
   else if (error) status = `error: ${error.message}`;
+  else if (isUpdateAvailable) status = 'available';
   else if (lastCheckForUpdateTimeSinceRestart)
     status = `up to date (${lastCheckForUpdateTimeSinceRestart.toLocaleTimeString()})`;
 
