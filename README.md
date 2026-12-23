@@ -97,7 +97,7 @@ Beta and prod are independent tracks. A beta release does not touch `main` or bu
 | Review  | none                                                                                                                                             | Apple / Google                                                                               |
 | Reaches | installed apps with the same runtime version: open ones within minutes, others when next opened                                                  | users through the stores. Older apps show a prompt with the store link once the store has it |
 | Applied | downloaded in the background, then the app offers a restart. On mobile data it asks before downloading. Otherwise applied at the next cold start | users update the app                                                                         |
-| Undo    | right away in the backend admin ([Roll back](docs/OTA_UPDATES.md#roll-back))                                                                     | needs a new release                                                                          |
+| Undo    | in the backend admin ([Roll back](docs/OTA_UPDATES.md#roll-back)), without a new release. Reaches apps like an update                            | needs a new release                                                                          |
 
 After a store release with a new runtime version, older apps keep working but no longer receive OTA updates made for the new one.
 
@@ -106,7 +106,12 @@ After a store release with a new runtime version, older apps keep working but no
 1. Merge PRs with conventional titles. release-please keeps a **Release PR** open that bumps `APP_VERSION` in [`app.config.ts`](app.config.ts) and updates [`CHANGELOG.md`](CHANGELOG.md).
 2. Merge the Release PR. release-please tags the commit and publishes GitHub release `vX.Y.Z`.
 3. [`production-release.yml`](.github/workflows/production-release.yml) builds both platforms (`production` EAS profile), uploads them to App Store Connect and the Play internal track, attaches the `.ipa`, `.aab` and a [signed APK](#verifying-the-android-apk) to the release and notifies Sentry.
-4. Compare the runtime version of the new production build with the one of the version in the stores, per platform: the `Runtime Version` line of `pnpm exec eas build:list --build-profile production --status finished --limit <n>`, or the Expo dashboard. Builds without one were made before OTA support and can't receive updates, so the first release needs the stores.
+4. Compare the runtime version of the new production build with the one of the version in the stores, per platform: the `Runtime Version` line of the output of the command below, or the Expo dashboard. Builds without one were made before OTA support and can't receive updates, so the first release needs the stores.
+
+   ```bash
+   pnpm exec eas build:list --build-profile production --status finished --limit <n>
+   ```
+
    - Same: run the [OTA workflow](docs/OTA_UPDATES.md#publish) on tag `vX.Y.Z`. Releasing the build in the stores is then optional, but do it now and then so that new installs don't start with an old version.
    - Different: release it in the stores ([STORE_RELEASE.md](docs/STORE_RELEASE.md)).
 
