@@ -11,8 +11,9 @@ export const isMobileData = (type?: Network.NetworkStateType) =>
 
 async function checkAndDownload(onMobileData: boolean) {
   try {
-    const { isAvailable } = await Updates.checkForUpdateAsync();
-    if (!isAvailable) return;
+    const { isAvailable, isRollBackToEmbedded } =
+      await Updates.checkForUpdateAsync();
+    if (!isAvailable && !isRollBackToEmbedded) return;
     const { type } = await Network.getNetworkStateAsync();
     if (isMobileData(type) && !onMobileData) return;
     await Updates.fetchUpdateAsync();
