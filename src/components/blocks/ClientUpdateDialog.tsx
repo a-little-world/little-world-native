@@ -47,7 +47,7 @@ const NOTIFICATION_NAVIGATION_MS = 1000;
 const SECONDARY = 'secondary' as ComponentProps<typeof Button>['appearance'];
 
 const fetchSnoozed = () =>
-  apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT).then(
+  apiFetch<{ snoozed: boolean | null }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT).then(
     response => response.snoozed,
   );
 
@@ -115,8 +115,8 @@ export default function ClientUpdateDialog() {
     const backgroundedFor = Date.now() - backgroundedAt.current;
     backgroundedAt.current = null;
 
-    // may have expired
-    if (snoozed)
+    // may have changed on another device or expired
+    if (snoozed !== null)
       fetchSnoozed()
         .then(setSnoozed)
         .catch(() => null);

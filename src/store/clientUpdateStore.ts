@@ -8,7 +8,7 @@ type ClientUpdateState = {
   snoozed: boolean | null;
   inCall: boolean;
   reportUpdate(update: string | null): void;
-  setSnoozed(snoozed: boolean): void;
+  setSnoozed(snoozed: boolean | null): void;
   setInCall(inCall: boolean): void;
 };
 
@@ -21,6 +21,8 @@ export const useClientUpdateStore = create<ClientUpdateState>(set => ({
     else if (update === 'available')
       set(state => ({ update: state.update ?? update }));
   },
-  setSnoozed: snoozed => set({ snoozed }),
+  // null when logged out: keeps the choice of this session
+  setSnoozed: snoozed =>
+    set(state => ({ snoozed: snoozed ?? state.snoozed ?? false })),
   setInCall: inCall => set({ inCall }),
 }));
