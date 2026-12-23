@@ -72,6 +72,8 @@ jobs:
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_URL: https://sentry.io/
+          # only environments/env.ts exports it, which the setup action replaces
+          SENTRY_ORG: a-little-world-gug
         run: node node_modules/@sentry/react-native/scripts/expo-upload-sourcemaps.js dist
 
       - name: Publish update
