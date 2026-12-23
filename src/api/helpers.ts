@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 
 import * as AppIntegrity from '@expo/app-integrity';
 import Constants from 'expo-constants';
+import * as Updates from 'expo-updates';
 import { mutate } from 'swr';
 
 import { environment } from '@/environment';
@@ -30,6 +31,7 @@ import {
   useDebugStore,
 } from '../store/debugStore';
 import { domCommunicationStore } from '../store/domCommunicationStore';
+import { reportLatestUpdate } from '../utils/otaUpdates';
 
 export async function navigateToLogin(expired: boolean = false): Promise<void> {
   // Delegate navigation to frontend
@@ -188,6 +190,8 @@ async function apiFetchOnce<T = any>(
   if (Platform.OS !== 'web') {
     defaultHeaders['X-Client-Platform'] = Platform.OS;
     defaultHeaders['X-Client-Version'] = Constants.expoConfig?.version ?? '';
+    if (Updates.runtimeVersion)
+      defaultHeaders['X-Client-Runtime-Version'] = Updates.runtimeVersion;
   }
   if (environment.allowNgrokRequests) {
     defaultHeaders['ngrok-skip-browser-warning'] = '69420';
@@ -227,6 +231,7 @@ async function apiFetchOnce<T = any>(
     useClientUpdateStore
       .getState()
       .reportUpdate(response.headers.get('X-Client-Update'));
+    reportLatestUpdate(response.headers.get('X-Latest-Ota-Update'));
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));

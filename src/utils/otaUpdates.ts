@@ -43,6 +43,18 @@ export async function downloadAvailableUpdate() {
   return runOnce(true);
 }
 
+// a set, as backend workers may alternate between old and new for a minute
+const knownUpdateIds = new Set([Updates.updateId]);
+
+export async function reportLatestUpdate(updateId: string | null) {
+  if (__DEV__ || !Updates.isEnabled) return;
+  if (!updateId || knownUpdateIds.has(updateId)) return;
+  knownUpdateIds.add(updateId);
+  // a running check may predate this update
+  await running;
+  checkForUpdate();
+}
+
 // downloaded updates apply at the next cold start or from the update prompt
 export function checkForUpdatesInBackground() {
   if (__DEV__ || !Updates.isEnabled) return;
