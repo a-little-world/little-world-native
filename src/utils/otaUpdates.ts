@@ -4,6 +4,12 @@ import * as Sentry from '@sentry/react-native';
 import * as Network from 'expo-network';
 import * as Updates from 'expo-updates';
 
+import * as SecureStore from '@/src/helpers/secureStore';
+import { domCommunicationStore } from '@/src/store/domCommunicationStore';
+import { useWebViewStore } from '@/src/store/webViewStore';
+
+const PATH_BEFORE_RESTART_KEY = 'path_before_restart';
+
 let running: Promise<void> | null = null;
 
 export const isMobileData = (type?: Network.NetworkStateType) =>
@@ -41,6 +47,28 @@ export async function downloadAvailableUpdate() {
   // a running background check may have skipped the download
   await running;
   return runOnce(true);
+}
+
+async function getCurrentPath(): Promise<string | undefined> {
+  // sendToDom would wait for a crashed webview
+  if (!useWebViewStore.getState().ready) return undefined;
+  const response = await domCommunicationStore
+    .get()
+    .sendToDom?.({ action: 'GET_CURRENT_PATH', payload: {} });
+  return response?.ok ? response.data.path : undefined;
+}
+
+// the webview would start on the home page
+export async function restartIntoUpdate() {
+  const path = await getCurrentPath().catch(() => undefined);
+  if (path) await SecureStore.setItemAsync(PATH_BEFORE_RESTART_KEY, path);
+  await Updates.reloadAsync();
+}
+
+export async function takePathBeforeRestart() {
+  const path = await SecureStore.getItemAsync(PATH_BEFORE_RESTART_KEY);
+  if (path) await SecureStore.deleteItemAsync(PATH_BEFORE_RESTART_KEY);
+  return path;
 }
 
 // a set, as backend workers may alternate between old and new for a minute

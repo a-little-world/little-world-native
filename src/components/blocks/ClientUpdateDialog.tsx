@@ -32,13 +32,17 @@ import environmentNative from '@/environments/env';
 import { SNOOZE_UPDATE_PROMPTS_ENDPOINT } from '@/src/api';
 import { apiFetch } from '@/src/api/helpers';
 import { useClientUpdateStore } from '@/src/store/clientUpdateStore';
-import { checkForUpdate, isMobileData } from '@/src/utils/otaUpdates';
+import {
+  checkForUpdate,
+  isMobileData,
+  restartIntoUpdate,
+} from '@/src/utils/otaUpdates';
 
 const { ios, android } = environmentNative.storeUrls;
 const STORE_URL = Platform.OS === 'ios' ? ios : android;
 
 const RELOAD_AFTER_BACKGROUND_MS = 30 * 60 * 1000;
-const NOTIFICATION_TAP_WAIT_MS = 1000;
+const NOTIFICATION_NAVIGATION_MS = 1000;
 
 const SECONDARY = 'secondary' as ComponentProps<typeof Button>['appearance'];
 
@@ -89,18 +93,11 @@ export default function ClientUpdateDialog() {
     setInstalling(true);
     try {
       if (!isUpdatePending) await Updates.fetchUpdateAsync();
-      await Updates.reloadAsync();
+      await restartIntoUpdate();
     } catch (error) {
       Sentry.captureException(error);
       setInstalling(false);
     }
-  };
-
-  const reloadUnlessNotificationTapped = () => {
-    const { inCall: joinedCall, notificationTappedAt } =
-      useClientUpdateStore.getState();
-    const tapped = Date.now() - notificationTappedAt < 5000;
-    if (!joinedCall && !tapped) installOtaUpdate();
   };
 
   const backgroundedAt = useRef<number | null>(null);
@@ -115,9 +112,11 @@ export default function ClientUpdateDialog() {
       apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
         .then(response => setSnoozed(response.snoozed))
         .catch(() => null);
-    // a reload would lose the page a tapped notification opens; the tap may arrive late
+    // let a tapped notification open its page first, the restart returns to it
     if (isUpdatePending && backgroundedFor >= RELOAD_AFTER_BACKGROUND_MS)
-      setTimeout(reloadUnlessNotificationTapped, NOTIFICATION_TAP_WAIT_MS);
+      setTimeout(() => {
+        if (!useClientUpdateStore.getState().inCall) installOtaUpdate();
+      }, NOTIFICATION_NAVIGATION_MS);
   });
 
   useEffect(() => {
@@ -127,8 +126,12 @@ export default function ClientUpdateDialog() {
     return () => subscription.remove();
   }, []);
 
+  const requiredText =
+    prompt === 'store'
+      ? 'client_update.required_text'
+      : 'client_update.required_ota_text';
   const text = required
-    ? 'client_update.required_text'
+    ? requiredText
     : {
         restart: 'client_update.ready_text',
         download: 'client_update.mobile_data_text',

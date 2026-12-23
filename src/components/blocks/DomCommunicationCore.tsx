@@ -30,6 +30,7 @@ import {
   registerFirebaseDeviceToken,
   unregisterFirebaseDeviceToken,
 } from '@/src/utils/firebase-util';
+import { takePathBeforeRestart } from '@/src/utils/otaUpdates';
 
 import { LittleWorldDomRef } from './LittleWorldWebLazy';
 
@@ -240,6 +241,14 @@ export function DomCommunicationProvider({
             action: 'NATIVE_READY',
             payload: {},
           });
+
+          const path = await takePathBeforeRestart().catch(() => null);
+          if (path) {
+            await sendToDom({
+              action: 'NAVIGATE',
+              payload: { path, options: { replace: true } },
+            });
+          }
           return { ok: true };
         }
         case 'RESPONSE': {

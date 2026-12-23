@@ -12,7 +12,6 @@ import {
 import * as Notifications from 'expo-notifications';
 
 import type { NotificationPayload } from '@/frontend/src';
-import { useClientUpdateStore } from '@/src/store/clientUpdateStore';
 import { domCommunicationStore } from '@/src/store/domCommunicationStore';
 import { registerFirebaseDeviceToken } from '@/src/utils/firebase-util';
 
@@ -76,10 +75,7 @@ function FireBase() {
 
     const openedUnsubscribe = onNotificationOpenedApp(
       messaging,
-      remoteMessage => {
-        useClientUpdateStore.setState({ notificationTappedAt: Date.now() });
-        handleNotificationClicked(remoteMessage);
-      },
+      handleNotificationClicked,
     );
     getInitialNotification(messaging).then(handleNotificationClicked);
 

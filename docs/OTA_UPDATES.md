@@ -30,7 +30,7 @@ The app asks the user to update in one dialog ([`ClientUpdateDialog`](../src/com
 
 **Later** snoozes optional prompts for 7 days on all the user's devices (web included). Updates still download and apply at the next cold start. No prompt shows during a call.
 
-Apps and browser tabs that stay open also reload into a waiting update when the user returns after at least 30 minutes in the background, unless they are in a call or tapped a notification.
+Apps and browser tabs that stay open also reload into a waiting update when the user returns after at least 30 minutes in the background, unless they are in a call. They stay on the page they were on, or the one a tapped notification opened.
 
 ## Force an update
 

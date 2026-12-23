@@ -782,10 +782,11 @@
   "welcome.title": "Hallo!",
   "client_update.available_title": "Update verfügbar",
   "client_update.available_text": "Eine neue Version von Little World ist im Store verfügbar.",
-  "client_update.ready_text": "Eine neue Version von Little World ist bereit. Die App startet zum Aktualisieren kurz neu.",
-  "client_update.mobile_data_text": "Eine neue Version von Little World ist verfügbar. Der Download nutzt mobile Daten.",
+  "client_update.ready_text": "Eine neue Version von Little World ist bereit. Sie ist in wenigen Sekunden installiert, ganz ohne Update im Store.",
+  "client_update.mobile_data_text": "Eine neue Version von Little World ist verfügbar. Sie ist schnell installiert, ganz ohne Update im Store. Der Download nutzt mobile Daten.",
   "client_update.required_title": "Update erforderlich",
   "client_update.required_text": "Diese Version von Little World wird nicht mehr unterstützt. Bitte aktualisiere die App, um fortzufahren.",
+  "client_update.required_ota_text": "Diese Version von Little World wird nicht mehr unterstützt. Das Update ist in wenigen Sekunden installiert, ganz ohne Store.",
   "client_update.later": "Später",
   "client_update.update": "Jetzt aktualisieren"
 }
