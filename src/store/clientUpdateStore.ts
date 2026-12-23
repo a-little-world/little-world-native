@@ -9,7 +9,7 @@ type ClientUpdateState = {
   inCall: boolean;
   notificationTappedAt: number;
   reportUpdate(update: string | null): void;
-  setSnoozed(snoozed: boolean | null): void;
+  setSnoozed(snoozed: boolean): void;
   setInCall(inCall: boolean): void;
 };
 

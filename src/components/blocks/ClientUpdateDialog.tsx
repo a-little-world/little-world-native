@@ -80,7 +80,6 @@ export default function ClientUpdateDialog() {
 
   const later = () => {
     setSnoozed(true);
-    // still snoozed for this session if it fails
     apiFetch(SNOOZE_UPDATE_PROMPTS_ENDPOINT, { method: 'POST' }).catch(
       () => null,
     );
@@ -112,7 +111,10 @@ export default function ClientUpdateDialog() {
     backgroundedAt.current = null;
 
     // may have expired
-    if (snoozed) setSnoozed(null);
+    if (snoozed)
+      apiFetch<{ snoozed: boolean }>(SNOOZE_UPDATE_PROMPTS_ENDPOINT)
+        .then(response => setSnoozed(response.snoozed))
+        .catch(() => null);
     // a reload would lose the page a tapped notification opens; the tap may arrive late
     if (isUpdatePending && backgroundedFor >= RELOAD_AFTER_BACKGROUND_MS)
       setTimeout(reloadUnlessNotificationTapped, NOTIFICATION_TAP_WAIT_MS);
