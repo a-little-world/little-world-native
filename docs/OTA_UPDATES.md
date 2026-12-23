@@ -1,6 +1,6 @@
 # OTA updates
 
-JS-only changes (app and `frontend/`) reach installed apps without a store release. The backend serves them ([`updates` app](https://github.com/a-little-world/little-world-backend/blob/main/dev/docs/ota_updates.md), [expo-updates protocol](https://docs.expo.dev/technical-specs/expo-updates-1/)). Apps check on launch, when they return to the foreground, when they join Wi-Fi and when an API response names a new update in `X-Latest-Ota-Update` within a minute of publishing ([`otaUpdates.ts`](../src/utils/otaUpdates.ts)). They download in the background except on mobile data, offer to restart once downloaded ([update prompt](#update-prompt)) and otherwise apply the update at the next cold start.
+JS-only changes (app and `frontend/`) reach installed apps without a store release. The backend serves them ([`updates` app](https://github.com/a-little-world/little-world-backend/blob/main/back/updates/README.md), [expo-updates protocol](https://docs.expo.dev/technical-specs/expo-updates-1/)). Apps check on launch, when they return to the foreground, when they join Wi-Fi and when an API response names a new update in `X-Latest-Ota-Update` within a minute of publishing ([`otaUpdates.ts`](../src/utils/otaUpdates.ts)). They download in the background except on mobile data, offer to restart once downloaded ([update prompt](#update-prompt)) and otherwise apply the update at the next cold start.
 
 ## Which apps receive an update
 
