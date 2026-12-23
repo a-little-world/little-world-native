@@ -85,8 +85,11 @@ Devices only move to updates newer than the one they run, so deleting or editing
 
 Test builds from [`build-application.yml`](../.github/workflows/build-application.yml) have updates turned off, so they keep the JS they were built with. To test updates:
 
-1. Backend `.env`: `DJ_EXPO_UPDATES_SIGNING_KEY` (ask the team) and `DJ_EXPO_UPDATES_PUBLISH_TOKEN=dev-token` and `DJ_BASE_URL` = a URL the phone can reach (links to the files are built from it). `baseUrl` below is the same URL.
-2. Start **Build Application** with profile `staging`, `otaUpdates` on and `baseUrl` = that URL. The URL is part of the runtime version.
+1. Backend `.env`:
+   - `DJ_EXPO_UPDATES_SIGNING_KEY` (ask the team)
+   - `DJ_EXPO_UPDATES_PUBLISH_TOKEN=dev-token`
+   - `DJ_BASE_URL`: a URL the phone can reach, as links to the files are built from it
+2. Start **Build Application** with profile `staging`, `otaUpdates` on and `baseUrl` = the `DJ_BASE_URL` URL. The URL is part of the runtime version.
 3. Publish with the same base URL: `_scripts/publish_local_ota_update.sh <base-url> [android|ios]...`. Run it without arguments for its options.
 
 The dev backend deletes all OTA updates on start. Expo doesn't support OTA updates in development builds.
