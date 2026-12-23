@@ -60,9 +60,19 @@ async function getCurrentPath(): Promise<string | undefined> {
 
 // the webview would start on the home page
 export async function restartIntoUpdate() {
-  const path = await getCurrentPath().catch(() => undefined);
-  if (path) await SecureStore.setItemAsync(PATH_BEFORE_RESTART_KEY, path);
-  await Updates.reloadAsync();
+  try {
+    const path = await getCurrentPath();
+    if (path) await SecureStore.setItemAsync(PATH_BEFORE_RESTART_KEY, path);
+  } catch (error) {
+    // the update matters more than the page
+    Sentry.captureException(error);
+  }
+  try {
+    await Updates.reloadAsync();
+  } catch (error) {
+    await takePathBeforeRestart().catch(() => null);
+    throw error;
+  }
 }
 
 export async function takePathBeforeRestart() {
