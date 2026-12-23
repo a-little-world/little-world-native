@@ -35,7 +35,7 @@ on:
         default: false
         type: boolean
       otaUpdates:
-        description: 'Receive OTA updates from baseUrl (off: the build keeps the JS it was built with)'
+        description: 'Enable OTA updates (only loaded from baseUrl, url cannot be changed)'
         required: false
         default: false
         type: boolean
