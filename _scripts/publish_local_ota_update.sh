@@ -4,8 +4,8 @@ set -euo pipefail
 
 usage() {
   cat >&2 <<USAGE
-Usage: _scripts/publish_local_ota_update.sh <base-url> [android|ios]...
-  <base-url>             backendUrl of the test build; without platforms both are published
+Usage: _scripts/publish_local_ota_update.sh <base-url>
+  <base-url>             backendUrl of the test build
   PUBLISH_URL            backend to publish to (default http://localhost:8000)
   UPDATES_PUBLISH_TOKEN  its publish token (default dev-token)
   UPDATE_MESSAGE         message shown in the backend admin (optional)
@@ -13,16 +13,8 @@ USAGE
   exit 1
 }
 
-[ $# -ge 1 ] || usage
+[ $# -eq 1 ] || usage
 BASE_URL="${1%/}"
-shift
-PLATFORM_FLAGS=()
-for platform in ${*:-android ios}; do
-  case "$platform" in
-    android | ios) PLATFORM_FLAGS+=(--platform "$platform") ;;
-    *) usage ;;
-  esac
-done
 PUBLISH_URL="${PUBLISH_URL:-http://localhost:8000}"
 export UPDATES_PUBLISH_TOKEN="${UPDATES_PUBLISH_TOKEN:-dev-token}"
 
@@ -57,5 +49,5 @@ bash .github/actions/setup-build-workspace/patch_env.sh environment.ts \
 cp environments/env.staging.ts environments/env.ts
 
 # updates store assets flat under md5 names, so webview chunks loaded by path would be missing
-EXPO_NO_BUNDLE_SPLITTING=1 pnpm exec expo export "${PLATFORM_FLAGS[@]}" --output-dir "$WORK_DIR/dist"
+EXPO_NO_BUNDLE_SPLITTING=1 pnpm exec expo export --platform android --platform ios --output-dir "$WORK_DIR/dist"
 BASE_URL="$PUBLISH_URL" node .github/scripts/publish-ota-update.mts "$WORK_DIR/dist"

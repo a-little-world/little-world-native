@@ -90,7 +90,7 @@ Test builds from [`build-application.yml`](../.github/workflows/build-applicatio
    - `DJ_EXPO_UPDATES_PUBLISH_TOKEN=dev-token`
    - `DJ_BASE_URL`: a URL the phone can reach, as links to the files are built from it
 2. Start **Build Application** with profile `staging`, `otaUpdates` on and `baseUrl` = the `DJ_BASE_URL` URL. The URL is part of the runtime version.
-3. Publish with the same base URL: `_scripts/publish_local_ota_update.sh <base-url> [android|ios]...`. Run it without arguments for its options.
+3. Publish with the same base URL: `_scripts/publish_local_ota_update.sh <base-url>`. Run it without arguments for its options.
 
 The dev backend deletes all OTA updates on start. Expo doesn't support OTA updates in development builds.
 
