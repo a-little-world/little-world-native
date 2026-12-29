@@ -23,6 +23,7 @@ jobs:
     name: Build Android (staging)
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: deploy
     outputs:
       version: ${{ steps.setup.outputs.version }}
       build-id: ${{ steps.build.outputs.build_id }}
@@ -87,6 +88,7 @@ jobs:
     name: Submit Android to Play Store (internal)
     needs: build-android
     runs-on: ubuntu-latest
+    environment: deploy
     env:
       NODE_OPTIONS: --max_old_space_size=16384
     steps:
@@ -115,6 +117,7 @@ jobs:
     name: Build iOS (staging)
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: deploy
     outputs:
       version: ${{ steps.setup.outputs.version }}
       build-id: ${{ steps.build.outputs.build_id }}
@@ -176,6 +179,7 @@ jobs:
     name: Attach build artifacts to beta GitHub release
     needs: [build-android, build-ios]
     runs-on: ubuntu-latest
+    environment: deploy
     permissions:
       contents: write
     env:
@@ -224,6 +228,7 @@ jobs:
     name: Submit iOS to TestFlight
     needs: build-ios
     runs-on: ubuntu-latest
+    environment: deploy
     env:
       NODE_OPTIONS: --max_old_space_size=16384
     steps:
