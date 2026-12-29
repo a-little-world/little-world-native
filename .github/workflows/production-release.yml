@@ -27,7 +27,9 @@ jobs:
   build-android:
     name: Build Android (production)
     runs-on: ubuntu-latest
-    environment: deploy
+    environment:
+      name: deploy
+      deployment: false
     outputs:
       version: ${{ steps.setup.outputs.version }}
       build-id: ${{ steps.build.outputs.build_id }}
@@ -117,7 +119,9 @@ jobs:
   build-ios:
     name: Build iOS (production)
     runs-on: ubuntu-latest
-    environment: deploy
+    environment:
+      name: deploy
+      deployment: false
     outputs:
       version: ${{ steps.setup.outputs.version }}
       build-id: ${{ steps.build.outputs.build_id }}
@@ -177,7 +181,9 @@ jobs:
     if: github.event_name == 'release'
     needs: [build-android, build-ios]
     runs-on: ubuntu-latest
-    environment: deploy
+    environment:
+      name: deploy
+      deployment: false
     permissions:
       contents: write
     steps:

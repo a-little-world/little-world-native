@@ -23,7 +23,9 @@ jobs:
     name: Build Android (staging)
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: deploy
+    environment:
+      name: deploy
+      deployment: false
     outputs:
       version: ${{ steps.setup.outputs.version }}
       build-id: ${{ steps.build.outputs.build_id }}
@@ -117,7 +119,9 @@ jobs:
     name: Build iOS (staging)
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: deploy
+    environment:
+      name: deploy
+      deployment: false
     outputs:
       version: ${{ steps.setup.outputs.version }}
       build-id: ${{ steps.build.outputs.build_id }}
@@ -179,7 +183,9 @@ jobs:
     name: Attach build artifacts to beta GitHub release
     needs: [build-android, build-ios]
     runs-on: ubuntu-latest
-    environment: deploy
+    environment:
+      name: deploy
+      deployment: false
     permissions:
       contents: write
     env:
