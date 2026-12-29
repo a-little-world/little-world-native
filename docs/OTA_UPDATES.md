@@ -17,27 +17,30 @@ An update only reaches builds with the same runtime version: the [fingerprint](h
 
 ## Publish
 
+**Deploy the backend first** if the update needs backend changes. An update from `main` ships everything merged there, here and in the pinned `frontend/` commit, and the workflow can't tell whether the backend already supports it.
+
 GitHub -> Actions -> **OTA Update** -> **Run workflow**:
 
-- Use workflow from: `main` for staging, a release tag (`vX.Y.Z`) for production.
+- Use workflow from: `main` or a [hotfix branch](#hotfix-while-main-has-native-changes) for production, any branch for staging. Its latest commit is published.
 - `environment`: `staging` or `production`, the backend whose apps receive the update.
 - `message`: what the update changes. Shown in the backend admin.
+- `skipBuildCheck`: publish without checking for a matching EAS build, see below.
 
-The workflow exports the bundles, uploads the source maps to Sentry and publishes one update per platform. Then:
+Once [approved](../README.md#approvals), the workflow exports the bundles, uploads the source maps to Sentry and publishes one update per platform. It then tags the commit `vX.Y.Z-ota.<run>` (production) or `vX.Y.Z-beta-ota.<run>` (staging), `X.Y.Z` being its app version. Afterwards:
 
 - The backend serves it and notifies the security channel in Slack, with the message.
 - The app reports the update's version (`APP_VERSION`) from then on. So it counts as that version for the store prompt and the minimum app versions.
 - Sentry events keep the release of the installed binary and carry the `expo.updates.update_id` tag.
 
-The workflow refuses to publish when no finished build of that environment has the update's runtime version, but can't know whether that build is already in the stores: see [Production](../README.md#production), step 4.
+The workflow refuses to publish when no finished EAS build of that environment has the update's runtime version. It can't know whether that build is already in the stores: see [Production](../README.md#production), step 4. Builds made elsewhere, e.g. locally, are unknown to EAS: set `skipBuildCheck` for those and compare the runtime version yourself, as an update with another one reaches no app.
 
 ### Hotfix while `main` has native changes
 
-An update from `main` would have another runtime version than the apps in the stores, so it wouldn't reach them.
+An update from `main` then has another runtime version than the apps in the stores, so it wouldn't reach them.
 
-1. Branch off the tag the apps run: the last one published as an OTA update for their runtime version, otherwise the version in the stores. Branching off the store version would undo later JS-only updates.
+1. Create `hotfix/<name>` from the tag the apps run: the last `vX.Y.Z-ota.<run>` for their runtime version, otherwise the version in the stores. Branching off the store version would undo later OTA updates.
 2. Cherry-pick the fix. For a frontend fix, point `frontend/` to a pushed commit that has it.
-3. Tag it `vX.Y.Z-ota.<n>`, push only the tag and run the workflow on it with environment `production`. Don't create a GitHub release for it: that starts a store build.
+3. Run the workflow on the branch with environment `production`.
 
 The fix must also be in `main`.
 
@@ -97,6 +100,6 @@ The dev backend deletes all OTA updates on start. Expo doesn't support OTA updat
 ## Secrets
 
 - Backend: see its [README](https://github.com/a-little-world/little-world-backend/blob/main/back/updates/README.md#settings).
-- GitHub: `STAGING_UPDATES_PUBLISH_TOKEN`, `PRODUCTION_UPDATES_PUBLISH_TOKEN` (the backend's publish token).
+- GitHub: `STAGING_UPDATES_PUBLISH_TOKEN`, `PRODUCTION_UPDATES_PUBLISH_TOKEN` (the backend's publish token), in the `deploy` environment.
 
 Apps reject manifests not signed with the private key belonging to [`certs/expo-updates/certificate.pem`](../certs/expo-updates/certificate.pem). Replacing the certificate needs a store release; builds with the old one keep accepting only the old key.

@@ -13,9 +13,13 @@ on:
       message:
         description: 'What the update changes'
         required: true
+      skipBuildCheck:
+        description: 'Skip the check for a matching EAS build (for store builds not made on EAS)'
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ota-update-${{ inputs.environment }}
@@ -25,18 +29,14 @@ jobs:
   publish:
     name: Publish OTA update (${{ inputs.environment }})
     runs-on: ubuntu-latest
+    environment: deploy
     env:
       BASE_URL: ${{ inputs.environment == 'production' && 'https://little-world.com' || 'https://stage.little-world.com' }}
     steps:
-      - name: Check ref
-        env:
-          ENVIRONMENT: ${{ inputs.environment }}
+      - name: Check branch
+        if: inputs.environment == 'production' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/hotfix/')
         run: |
-          case "$ENVIRONMENT $GITHUB_REF" in
-            *-beta.*) ;;
-            'staging refs/heads/main' | 'production refs/tags/v'*) exit 0 ;;
-          esac
-          echo "::error::Publish staging from main and production from a release tag, not $GITHUB_REF"
+          echo "::error::Production updates are only published from main or hotfix/*, not $GITHUB_REF"
           exit 1
 
       - name: Create app token
@@ -56,6 +56,7 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
 
       - name: Setup build workspace
+        id: setup
         uses: ./.github/actions/setup-build-workspace
         with:
           base-url: ${{ env.BASE_URL }}
@@ -80,5 +81,11 @@ jobs:
         env:
           UPDATES_PUBLISH_TOKEN: ${{ inputs.environment == 'production' && secrets.PRODUCTION_UPDATES_PUBLISH_TOKEN || secrets.STAGING_UPDATES_PUBLISH_TOKEN }}
           UPDATE_MESSAGE: ${{ inputs.message }}
-          BUILD_PROFILE: ${{ inputs.environment }}
+          BUILD_PROFILE: ${{ !inputs.skipBuildCheck && inputs.environment || '' }}
         run: node .github/scripts/publish-ota-update.mts dist
+
+      - name: Tag published commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.setup.outputs.version }}-${{ inputs.environment == 'production' && 'ota' || 'beta-ota' }}.${{ github.run_number }}
+        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"

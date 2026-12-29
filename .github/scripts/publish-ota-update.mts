@@ -1,6 +1,6 @@
 // Publishes an `expo export` output directory as an OTA update to the backend (updates app).
 // Usage: BASE_URL=… UPDATES_PUBLISH_TOKEN=… [BUILD_PROFILE=…] [UPDATE_MESSAGE=…] [GITHUB_SHA=…] node publish-ota-update.mts <dist>
-// Without BUILD_PROFILE (local builds) the store build check is skipped.
+// Without BUILD_PROFILE the check for a matching EAS build is skipped.
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -52,7 +52,7 @@ function assertStoreBuildExists(platform: Platform, runtimeVersion: string) {
   if (builds.length === 0) {
     throw new Error(
       `No finished ${BUILD_PROFILE} ${platform} build has runtime version ${runtimeVersion}: ` +
-        'something native changed since the last store release (docs/OTA_UPDATES.md)',
+        'something native changed since the last store release, or it was not built on EAS (docs/OTA_UPDATES.md)',
     );
   }
 }

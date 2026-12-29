@@ -112,7 +112,7 @@ After a store release with a new runtime version, older apps keep working but no
    pnpm exec eas build:list --build-profile production --status finished --limit <n>
    ```
 
-   - Same: run the [OTA workflow](docs/OTA_UPDATES.md#publish) on tag `vX.Y.Z`. Releasing the build in the stores is then optional, but do it now and then so that new installs don't start with an old version.
+   - Same: deploy the backend if needed, then run the [OTA workflow](docs/OTA_UPDATES.md#publish) on `main` with environment `production`. Releasing the build in the stores is then optional, but do it now and then so that new installs don't start with an old version.
    - Different: release it in the stores ([STORE_RELEASE.md](docs/STORE_RELEASE.md)).
 
    iOS and Android can differ. Then do both.
@@ -128,7 +128,7 @@ After a store release with a new runtime version, older apps keep working but no
 
 Can be run any number of times between production releases.
 
-JS-only changes can also be sent to installed beta apps with the [OTA workflow](docs/OTA_UPDATES.md#publish) (environment `staging`, on `main`).
+JS-only changes can also be sent to installed beta apps with the [OTA workflow](docs/OTA_UPDATES.md#publish) (environment `staging`, on any branch).
 
 ### Version and build numbers
 
