@@ -142,7 +142,7 @@ Add `-d` to pick a device.
 - pick profile, backend URL and platforms
 - `buildLocally`: build in the GitHub runner instead of on EAS
 
-On PRs, adding the label `build-android` or `build-ios` builds that platform on every push (`staging` profile against `https://stage.little-world.com`).
+On PRs, adding the label `build-android` or `build-ios` builds that platform on every push (`staging` profile against `https://stage.little-world.com`). Every run needs an [approval](../README.md#approvals).
 
 ## Checks
 
