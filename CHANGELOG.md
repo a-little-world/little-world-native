@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.7.2](https://github.com/a-little-world/little-world-native/compare/v1.7.1...v1.7.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* exit fullscreen first on back press in calls ([4a57095](https://github.com/a-little-world/little-world-native/commit/4a57095069aaa8e8b75b3b6f41d611c004482943))
+* show fullscreen button in calls on native tablets ([6ac3437](https://github.com/a-little-world/little-world-native/commit/6ac3437a1b1cb35290ea3da518e4589b5431117d))
+* show fullscreen button in calls on native tablets ([#303](https://github.com/a-little-world/little-world-native/issues/303)) ([5a605c6](https://github.com/a-little-world/little-world-native/commit/5a605c657e128382181726a59ec690a95a841507))
+* show fullscreen button only in desktop call layout ([3d1ccdc](https://github.com/a-little-world/little-world-native/commit/3d1ccdc6bc47fc2c309c2e2e271681856e7e9d5b))
+
 ## [1.7.1](https://github.com/a-little-world/little-world-native/compare/v1.7.0...v1.7.1) (2026-12-01)
 
 
