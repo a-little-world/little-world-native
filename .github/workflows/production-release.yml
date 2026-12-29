@@ -27,6 +27,7 @@ jobs:
   build-android:
     name: Build Android (production)
     runs-on: ubuntu-latest
+    environment: deploy
     outputs:
       version: ${{ steps.setup.outputs.version }}
       build-id: ${{ steps.build.outputs.build_id }}
@@ -88,6 +89,7 @@ jobs:
     name: Submit Android to Play Store
     needs: build-android
     runs-on: ubuntu-latest
+    environment: deploy
     env:
       NODE_OPTIONS: --max_old_space_size=16384
     steps:
@@ -115,6 +117,7 @@ jobs:
   build-ios:
     name: Build iOS (production)
     runs-on: ubuntu-latest
+    environment: deploy
     outputs:
       version: ${{ steps.setup.outputs.version }}
       build-id: ${{ steps.build.outputs.build_id }}
@@ -174,6 +177,7 @@ jobs:
     if: github.event_name == 'release'
     needs: [build-android, build-ios]
     runs-on: ubuntu-latest
+    environment: deploy
     permissions:
       contents: write
     steps:
@@ -217,6 +221,7 @@ jobs:
     name: Submit iOS to App Store
     needs: build-ios
     runs-on: ubuntu-latest
+    environment: deploy
     env:
       NODE_OPTIONS: --max_old_space_size=16384
     steps:

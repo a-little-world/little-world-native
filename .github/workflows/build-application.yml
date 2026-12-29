@@ -53,6 +53,7 @@ jobs:
         contains(github.event.pull_request.labels.*.name, 'build-android')) ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.buildAndroid == 'true')
     runs-on: ubuntu-latest
+    environment: deploy
     timeout-minutes: 60
     concurrency:
       group: staging-build-android-${{ github.event.pull_request.number || github.run_id }}
@@ -236,6 +237,7 @@ jobs:
         contains(github.event.pull_request.labels.*.name, 'build-ios')) ||
       (github.event_name == 'workflow_dispatch' && github.event.inputs.buildIos == 'true')
     runs-on: ${{ github.event.inputs.buildLocally == 'true' && 'xcode-27' || 'ubuntu-latest' }}
+    environment: deploy
     concurrency:
       group: staging-build-ios-${{ github.event.pull_request.number || github.run_id }}
       cancel-in-progress: true

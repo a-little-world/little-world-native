@@ -101,6 +101,12 @@ Beta and prod are independent tracks. A beta release does not touch `main` or bu
 
 After a store release with a new runtime version, older apps keep working but no longer receive OTA updates made for the new one.
 
+### Approvals
+
+The secrets for building and publishing are in the GitHub environment `deploy`. Jobs using it wait until one of its reviewers approves them in the workflow run. Check the branch first, especially changes to workflows and scripts: approved jobs can read these secrets.
+
+A store or beta release needs two approvals: one for the builds, one for the submits and release files once both builds are done. Retried jobs need another one.
+
 ### Production
 
 1. Merge PRs with conventional titles. release-please keeps a **Release PR** open that bumps `APP_VERSION` in [`app.config.ts`](app.config.ts) and updates [`CHANGELOG.md`](CHANGELOG.md).
