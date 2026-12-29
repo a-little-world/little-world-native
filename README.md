@@ -103,7 +103,7 @@ After a store release with a new runtime version, older apps keep working but no
 
 ### Approvals
 
-The secrets for building and publishing are in the GitHub environment `deploy`. Jobs using it wait until one of its reviewers approves them in the workflow run. Check the branch first, especially changes to workflows and scripts: approved jobs can read these secrets.
+The secrets for building and publishing are in the GitHub environment `deploy`. Jobs using it wait until one of its reviewers approves them in the workflow run. Check the branch first, especially changes to workflows and scripts: approved jobs can read these secrets. For OTA updates, also check the backend URL in the title of the run: it receives the publish token.
 
 A store or beta release needs two approvals: one for the builds, one for the submits and release files once both builds are done. Retried jobs need another one.
 
@@ -118,7 +118,7 @@ A store or beta release needs two approvals: one for the builds, one for the sub
    pnpm exec eas build:list --build-profile production --status finished --limit <n>
    ```
 
-   - Same: deploy the backend if needed, then run the [OTA workflow](docs/OTA_UPDATES.md#publish) on `main` with environment `production`. Releasing the build in the stores is then optional, but do it now and then so that new installs don't start with an old version.
+   - Same: deploy the backend if needed, then run [**Production OTA Update**](docs/OTA_UPDATES.md#publish) on `main`. Releasing the build in the stores is then optional, but do it now and then so that new installs don't start with an old version.
    - Different: release it in the stores ([STORE_RELEASE.md](docs/STORE_RELEASE.md)).
 
    iOS and Android can differ. Then do both.
@@ -134,7 +134,7 @@ A store or beta release needs two approvals: one for the builds, one for the sub
 
 Can be run any number of times between production releases.
 
-JS-only changes can also be sent to installed beta apps with the [OTA workflow](docs/OTA_UPDATES.md#publish) (environment `staging`, on any branch).
+JS-only changes can also be sent to installed beta apps with [**Staging (Beta) OTA Update**](docs/OTA_UPDATES.md#publish), on any branch.
 
 ### Version and build numbers
 

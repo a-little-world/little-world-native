@@ -1,0 +1,76 @@
+name: Publish OTA update
+description: Export the JS bundles and publish them as an OTA update. Assumes the repo (with submodules) is already checked out.
+
+inputs:
+  base-url:
+    required: true
+    description: Backend to publish to, also the backendUrl of the builds that receive the update
+  env-file:
+    required: true
+    description: Environment file in ./environments (e.g. env.prod.ts)
+  message:
+    required: true
+    description: What the update changes
+  build-profile:
+    required: false
+    default: ''
+    description: EAS profile that must have a finished build with the same runtime version; empty skips the check
+  tag-suffix:
+    required: false
+    default: ''
+    description: Tags the commit v<version>-<suffix>.<run>; empty creates no tag
+  publish-token:
+    required: true
+    description: The backend's publish token
+  expo-token:
+    required: true
+    description: Expo access token for EAS auth
+  sentry-auth-token:
+    required: false
+    default: ''
+    description: Uploads the source maps to Sentry if set
+
+runs:
+  using: composite
+  steps:
+    - name: Setup build workspace
+      id: setup
+      uses: ./.github/actions/setup-build-workspace
+      with:
+        base-url: ${{ inputs.base-url }}
+        env-file: ${{ inputs.env-file }}
+        expo-token: ${{ inputs.expo-token }}
+
+    - name: Export update bundles
+      shell: bash
+      env:
+        # updates store assets flat under md5 names, so webview chunks loaded by path would be missing
+        EXPO_NO_BUNDLE_SPLITTING: '1'
+      run: pnpm exec expo export --platform android --platform ios --source-maps --output-dir dist
+
+    - name: Upload source maps to Sentry
+      if: inputs.sentry-auth-token != ''
+      shell: bash
+      env:
+        SENTRY_AUTH_TOKEN: ${{ inputs.sentry-auth-token }}
+        SENTRY_URL: https://sentry.io/
+        # only environments/env.ts exports it, which the setup action replaces
+        SENTRY_ORG: a-little-world-gug
+      run: node node_modules/@sentry/react-native/scripts/expo-upload-sourcemaps.js dist
+
+    - name: Publish update
+      shell: bash
+      env:
+        BASE_URL: ${{ inputs.base-url }}
+        UPDATES_PUBLISH_TOKEN: ${{ inputs.publish-token }}
+        UPDATE_MESSAGE: ${{ inputs.message }}
+        BUILD_PROFILE: ${{ inputs.build-profile }}
+      run: node .github/scripts/publish-ota-update.mts dist
+
+    - name: Tag published commit
+      if: inputs.tag-suffix != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: v${{ steps.setup.outputs.version }}-${{ inputs.tag-suffix }}.${{ github.run_number }}
+      run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"

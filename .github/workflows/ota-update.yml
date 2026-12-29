@@ -1,18 +1,15 @@
-name: OTA Update
+name: Production OTA Update
+run-name: Production OTA Update to ${{ inputs.baseUrl }}
 
 on:
   workflow_dispatch:
     inputs:
-      environment:
-        description: 'Backend whose app builds receive the update'
-        required: true
-        type: choice
-        options:
-          - staging
-          - production
       message:
         description: 'What the update changes'
         required: true
+      baseUrl:
+        description: 'Base URL for backend'
+        default: 'https://little-world.com'
       skipBuildCheck:
         description: 'Skip the check for a matching EAS build (for store builds not made on EAS)'
         type: boolean
@@ -22,19 +19,17 @@ permissions:
   contents: write
 
 concurrency:
-  group: ota-update-${{ inputs.environment }}
+  group: ota-update
   cancel-in-progress: false
 
 jobs:
   publish:
-    name: Publish OTA update (${{ inputs.environment }})
+    name: Publish OTA update (production)
     runs-on: ubuntu-latest
     environment: deploy
-    env:
-      BASE_URL: ${{ inputs.environment == 'production' && 'https://little-world.com' || 'https://stage.little-world.com' }}
     steps:
       - name: Check branch
-        if: inputs.environment == 'production' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/hotfix/')
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/hotfix/')
         run: |
           echo "::error::Production updates are only published from main or hotfix/*, not $GITHUB_REF"
           exit 1
@@ -55,37 +50,14 @@ jobs:
           submodules: recursive
           token: ${{ steps.app-token.outputs.token }}
 
-      - name: Setup build workspace
-        id: setup
-        uses: ./.github/actions/setup-build-workspace
+      - name: Publish OTA update
+        uses: ./.github/actions/publish-ota-update
         with:
-          base-url: ${{ env.BASE_URL }}
-          env-file: ${{ inputs.environment == 'production' && 'env.prod.ts' || 'env.staging.ts' }}
+          base-url: ${{ inputs.baseUrl }}
+          env-file: env.prod.ts
+          message: ${{ inputs.message }}
+          build-profile: ${{ !inputs.skipBuildCheck && 'production' || '' }}
+          tag-suffix: ${{ inputs.baseUrl == 'https://little-world.com' && 'ota' || '' }}
+          publish-token: ${{ secrets.PRODUCTION_UPDATES_PUBLISH_TOKEN }}
           expo-token: ${{ secrets.EXPO_TOKEN }}
-
-      - name: Export update bundles
-        env:
-          # updates store assets flat under md5 names, so webview chunks loaded by path would be missing
-          EXPO_NO_BUNDLE_SPLITTING: '1'
-        run: pnpm exec expo export --platform android --platform ios --source-maps --output-dir dist
-
-      - name: Upload source maps to Sentry
-        env:
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          SENTRY_URL: https://sentry.io/
-          # only environments/env.ts exports it, which the setup action replaces
-          SENTRY_ORG: a-little-world-gug
-        run: node node_modules/@sentry/react-native/scripts/expo-upload-sourcemaps.js dist
-
-      - name: Publish update
-        env:
-          UPDATES_PUBLISH_TOKEN: ${{ inputs.environment == 'production' && secrets.PRODUCTION_UPDATES_PUBLISH_TOKEN || secrets.STAGING_UPDATES_PUBLISH_TOKEN }}
-          UPDATE_MESSAGE: ${{ inputs.message }}
-          BUILD_PROFILE: ${{ !inputs.skipBuildCheck && inputs.environment || '' }}
-        run: node .github/scripts/publish-ota-update.mts dist
-
-      - name: Tag published commit
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: v${{ steps.setup.outputs.version }}-${{ inputs.environment == 'production' && 'ota' || 'beta-ota' }}.${{ github.run_number }}
-        run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"
+          sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}

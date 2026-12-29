@@ -19,20 +19,25 @@ An update only reaches builds with the same runtime version: the [fingerprint](h
 
 **Deploy the backend first** if the update needs backend changes. An update from `main` ships everything merged there, here and in the pinned `frontend/` commit, and the workflow can't tell whether the backend already supports it.
 
-GitHub -> Actions -> **OTA Update** -> **Run workflow**:
+GitHub -> Actions -> **Run workflow**. The latest commit of the selected branch is published:
 
-- Use workflow from: `main` or a [hotfix branch](#hotfix-while-main-has-native-changes) for production, any branch for staging. Its latest commit is published.
-- `environment`: `staging` or `production`, the backend whose apps receive the update.
+- **Production OTA Update** ([`ota-update.yml`](../.github/workflows/ota-update.yml)): from `main` or a [hotfix branch](#hotfix-while-main-has-native-changes).
+- **Staging (Beta) OTA Update** ([`staging-ota-update.yml`](../.github/workflows/staging-ota-update.yml)): from any branch.
+
+Inputs:
+
 - `message`: what the update changes. Shown in the backend admin.
 - `skipBuildCheck`: publish without checking for a matching EAS build, see below.
+- `baseUrl`: the backend to publish to, without a trailing slash. Updates for another backend only reach builds made with its URL (**Build Application** with the same profile and `baseUrl`, `otaUpdates` on), it needs the same publish token and the commit isn't tagged. It receives that token, so only use backends we control.
+- `uploadSourceMaps` (staging): upload the source maps to Sentry, as production always does. Without them, Sentry shows minified stack traces for the update.
 
-Once [approved](../README.md#approvals), the workflow exports the bundles, uploads the source maps to Sentry and publishes one update per platform. It then tags the commit `vX.Y.Z-ota.<run>` (production) or `vX.Y.Z-beta-ota.<run>` (staging), `X.Y.Z` being its app version. Afterwards:
+Once [approved](../README.md#approvals), the workflow exports the bundles and publishes one update per platform. It then tags the commit `vX.Y.Z-ota.<run>` (production) or `vX.Y.Z-beta-ota.<run>` (staging), `X.Y.Z` being its app version. Afterwards:
 
 - The backend serves it and notifies the security channel in Slack, with the message.
 - The app reports the update's version (`APP_VERSION`) from then on. So it counts as that version for the store prompt and the minimum app versions.
 - Sentry events keep the release of the installed binary and carry the `expo.updates.update_id` tag.
 
-The workflow refuses to publish when no finished EAS build of that environment has the update's runtime version. It can't know whether that build is already in the stores: see [Production](../README.md#production), step 4. Builds made elsewhere, e.g. locally, are unknown to EAS: set `skipBuildCheck` for those and compare the runtime version yourself, as an update with another one reaches no app.
+The workflow refuses to publish when no finished EAS build of that profile (`production` or `staging`) has the update's runtime version. It can't know whether that build is already in the stores: see [Production](../README.md#production), step 4. Builds made elsewhere, e.g. locally, are unknown to EAS: set `skipBuildCheck` for those and compare the runtime version yourself, as an update with another one reaches no app.
 
 ### Hotfix while `main` has native changes
 
@@ -40,7 +45,7 @@ An update from `main` then has another runtime version than the apps in the stor
 
 1. Create `hotfix/<name>` from the tag the apps run: the last `vX.Y.Z-ota.<run>` for their runtime version, otherwise the version in the stores. Branching off the store version would undo later OTA updates.
 2. Cherry-pick the fix. For a frontend fix, point `frontend/` to a pushed commit that has it.
-3. Run the workflow on the branch with environment `production`.
+3. Run **Production OTA Update** on the branch.
 
 The fix must also be in `main`.
 
