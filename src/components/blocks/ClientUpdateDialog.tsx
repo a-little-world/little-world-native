@@ -25,6 +25,7 @@ import {
 } from '@a-little-world/little-world-design-system-native';
 import * as Sentry from '@sentry/react-native';
 import * as Network from 'expo-network';
+import * as Notifications from 'expo-notifications';
 import * as Updates from 'expo-updates';
 import { useTranslation } from 'react-i18next';
 
@@ -41,8 +42,7 @@ import {
 const { ios, android } = environmentNative.storeUrls;
 const STORE_URL = Platform.OS === 'ios' ? ios : android;
 
-const RELOAD_AFTER_BACKGROUND_MS = 30 * 60 * 1000;
-const NOTIFICATION_NAVIGATION_MS = 1000;
+const RELOAD_AFTER_BACKGROUND_MS = 5 * 60 * 1000;
 
 const SECONDARY = 'secondary' as ComponentProps<typeof Button>['appearance'];
 
@@ -79,10 +79,11 @@ export default function ClientUpdateDialog() {
       checkForUpdate().then(() => setOtaChecked(true));
   }, [update]);
 
-  // optional OTA updates download in the background, except on mobile data
+  // optional OTA updates download in the background, except on mobile data, and apply without asking
   let prompt: 'restart' | 'download' | 'store' | null = null;
-  if (isUpdatePending) prompt = 'restart';
-  else if (isUpdateAvailable) {
+  if (isUpdatePending) {
+    if (required) prompt = 'restart';
+  } else if (isUpdateAvailable) {
     if (!rollbackToRunning && (required || onMobileData)) prompt = 'download';
   } else if (update && otaChecked) prompt = 'store';
 
@@ -116,7 +117,10 @@ export default function ClientUpdateDialog() {
 
   const backgroundedAt = useRef<number | null>(null);
   const onAppStateChange = useEffectEvent((state: AppStateStatus) => {
-    if (state === 'background') backgroundedAt.current = Date.now();
+    if (state === 'background') {
+      backgroundedAt.current = Date.now();
+      Notifications.clearLastNotificationResponse();
+    }
     if (state !== 'active' || backgroundedAt.current === null) return;
     const backgroundedFor = Date.now() - backgroundedAt.current;
     backgroundedAt.current = null;
@@ -130,9 +134,14 @@ export default function ClientUpdateDialog() {
             setSnoozed(result);
         })
         .catch(() => null);
-    // let a tapped notification open its page first, the restart returns to it
-    if (isUpdatePending && backgroundedFor >= RELOAD_AFTER_BACKGROUND_MS)
-      setTimeout(installOtaUpdate, NOTIFICATION_NAVIGATION_MS);
+    const openedByNotification =
+      Notifications.getLastNotificationResponse() !== null;
+    if (
+      isUpdatePending &&
+      !openedByNotification &&
+      backgroundedFor >= RELOAD_AFTER_BACKGROUND_MS
+    )
+      installOtaUpdate();
   });
 
   useEffect(() => {
@@ -150,13 +159,11 @@ export default function ClientUpdateDialog() {
     prompt === 'store'
       ? 'client_update.required_text'
       : 'client_update.required_ota_text';
-  const text = required
-    ? requiredText
-    : {
-        restart: 'client_update.ready_text',
-        download: 'client_update.mobile_data_text',
-        store: 'client_update.available_text',
-      }[prompt];
+  const optionalText =
+    prompt === 'store'
+      ? 'client_update.available_text'
+      : 'client_update.mobile_data_text';
+  const text = required ? requiredText : optionalText;
 
   return (
     <Modal

@@ -9,7 +9,7 @@ Apps check for an update ([`otaUpdates.ts`](../src/utils/otaUpdates.ts)):
 - when they join Wi-Fi
 - when an API response names a new one in `X-Latest-Ota-Update`, up to a minute after publishing
 
-They download in the background except on mobile data, offer to restart once downloaded ([update prompt](#update-prompt)) and otherwise apply the update at the next cold start.
+They download in the background, on mobile data only after asking ([update prompt](#update-prompt)). A downloaded update applies without asking at the next cold start, or when the user returns after at least 5 minutes in the background. That reload keeps the current page and is skipped during calls and when a tapped notification opened the app.
 
 ## Which apps receive an update
 
@@ -55,14 +55,13 @@ The app asks the user to update in one dialog ([`ClientUpdateDialog`](../src/com
 
 | Situation                                      | Prompt                                                                      |
 | ---------------------------------------------- | --------------------------------------------------------------------------- |
-| OTA update downloaded                          | Restart now (reloads in place) or later                                     |
 | OTA update available on mobile data            | Download now, noting it uses mobile data, or later                          |
 | Backend says required, OTA update available    | Download if needed and restart, no later                                    |
 | Backend says available/required, no OTA update | Open the store (`storeUrls` in `environments/`), later only if not required |
 
-**Later** snoozes optional prompts for 7 days on all the user's devices (web included). Updates still download (on mobile data once on Wi-Fi) and apply at the next cold start. No prompt shows during a call.
+**Later** snoozes optional prompts for 7 days on all the user's devices (web included). OTA updates still download once on Wi-Fi. No prompt shows during a call.
 
-Apps and browser tabs that stay open also reload into a waiting update when the user returns after at least 30 minutes in the background, unless they are in a call. They stay on the page they were on, or the one a tapped notification opened.
+Browser tabs also reload into a waiting update when the user returns after at least 30 minutes, unless they are in a call.
 
 ## Force an update
 

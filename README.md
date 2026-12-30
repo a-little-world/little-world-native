@@ -92,12 +92,12 @@ Beta and prod are independent tracks. A beta release does not touch `main` or bu
 | Only JS/TS, translations or images, here or in `frontend/`                                                                                          | [OTA update](docs/OTA_UPDATES.md#publish) |
 | Anything native: Expo SDK, packages with native code, `app.config.ts`, `environments/`, `modules/`, `plugins/`, `patches/`, app icon, splash screen | Store release                             |
 
-|         | OTA update                                                                                                                                       | Store release                                                                                |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Review  | none                                                                                                                                             | Apple / Google                                                                               |
-| Reaches | installed apps with the same runtime version: open ones within minutes, others when next opened                                                  | users through the stores. Older apps show a prompt with the store link once the store has it |
-| Applied | downloaded in the background, then the app offers a restart. On mobile data it asks before downloading. Otherwise applied at the next cold start | users update the app                                                                         |
-| Undo    | in the backend admin ([Roll back](docs/OTA_UPDATES.md#roll-back)), without a new release. Reaches apps like an update                            | needs a new release                                                                          |
+|         | OTA update                                                                                                                                              | Store release                                                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Review  | none                                                                                                                                                    | Apple / Google                                                                               |
+| Reaches | installed apps with the same runtime version: open ones within minutes, others when next opened                                                         | users through the stores. Older apps show a prompt with the store link once the store has it |
+| Applied | downloaded in the background, applied at the next cold start or when returning after at least 5 minutes. On mobile data the app asks before downloading | users update the app                                                                         |
+| Undo    | in the backend admin ([Roll back](docs/OTA_UPDATES.md#roll-back)), without a new release. Reaches apps like an update                                   | needs a new release                                                                          |
 
 After a store release with a new runtime version, older apps keep working but no longer receive OTA updates made for the new one.
 
