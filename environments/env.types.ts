@@ -5,6 +5,7 @@ export interface EnvironmentNative {
   googleCloudProjectNumber: string;
   googleServiceInfoFileIOS: string;
   googleServiceInfoFileAndroid: string;
+  updatesCertificateFile?: string;
   appleEnvironment: 'development' | 'production';
   storeUrls: { ios: string; android: string };
   sentryProject?: string;

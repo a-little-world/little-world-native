@@ -34,7 +34,7 @@ yarn-error.*
 # macOS
 .DS_Store
 *.pem
-!certs/expo-updates/certificate.pem
+!certs/expo-updates/certificate-*.pem
 
 # typescript
 *.tsbuildinfo

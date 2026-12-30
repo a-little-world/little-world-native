@@ -7,6 +7,7 @@ const environmentNative: EnvironmentNative = {
   googleCloudProjectNumber: '601387323189',
   googleServiceInfoFileIOS: './certs/google/GoogleService-Info-staging.plist',
   googleServiceInfoFileAndroid: './certs/google/google-services-staging.json',
+  updatesCertificateFile: './certs/expo-updates/certificate-staging.pem',
   appleEnvironment: 'production',
   storeUrls: {
     ios: 'https://beta.itunes.apple.com/v1/app/6787037898',

@@ -141,12 +141,13 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
   ],
   runtimeVersion: { policy: 'fingerprint' },
   updates: {
-    // off in test builds (build-application.yml): they would load the js published from main
-    enabled: process.env.OTA_UPDATES_DISABLED !== 'true',
+    enabled:
+      !!environmentNative.updatesCertificateFile &&
+      process.env.OTA_UPDATES_DISABLED !== 'true',
     url: `${environment.backendUrl}/api/updates/manifest`,
     // checked from js (src/utils/otaUpdates.ts) so downloads can wait for wifi
     checkAutomatically: 'NEVER',
-    codeSigningCertificate: './certs/expo-updates/certificate.pem',
+    codeSigningCertificate: environmentNative.updatesCertificateFile,
     codeSigningMetadata: { keyid: 'main', alg: 'rsa-v1_5-sha256' },
   },
   experiments: {

@@ -9,6 +9,7 @@ const environmentNative: EnvironmentNative = {
     './certs/google/GoogleService-Info-production.plist',
   googleServiceInfoFileAndroid:
     './certs/google/google-services-production.json',
+  updatesCertificateFile: './certs/expo-updates/certificate-production.pem',
   appleEnvironment: 'production',
   storeUrls: {
     ios: 'https://apps.apple.com/app/id6751417631',

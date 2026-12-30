@@ -94,7 +94,7 @@ Devices only move to updates newer than the one they run, so deleting or editing
 Test builds from [`build-application.yml`](../.github/workflows/build-application.yml) have updates turned off, so they keep the JS they were built with. To test updates:
 
 1. Backend `.env`:
-   - `DJ_EXPO_UPDATES_SIGNING_KEY` (ask the team)
+   - `DJ_EXPO_UPDATES_SIGNING_KEY`: the staging key, as the build below uses that profile (ask the team)
    - `DJ_EXPO_UPDATES_PUBLISH_TOKEN=dev-token`
    - `DJ_BASE_URL`: a URL the phone can reach, as links to the files are built from it
 2. Start **Build Application** with profile `staging`, `otaUpdates` on and `baseUrl` = the `DJ_BASE_URL` URL. The URL is part of the runtime version.
@@ -107,4 +107,4 @@ The dev backend deletes all OTA updates on start. Expo doesn't support OTA updat
 - Backend: see its [README](https://github.com/a-little-world/little-world-backend/blob/main/back/updates/README.md#settings).
 - GitHub: `STAGING_UPDATES_PUBLISH_TOKEN`, `PRODUCTION_UPDATES_PUBLISH_TOKEN` (the backend's publish token), in the `deploy` environment.
 
-Apps reject manifests not signed with the private key belonging to [`certs/expo-updates/certificate.pem`](../certs/expo-updates/certificate.pem). Replacing the certificate needs a store release; builds with the old one keep accepting only the old key.
+Apps reject manifests not signed with the private key belonging to the certificate they were built with: `updatesCertificateFile` in [`environments/`](../environments), one each for production and staging. The dev app has none, so OTA updates are off in it. The backend must sign with the matching key. Only commit the certificates, never the private keys. Replacing a certificate needs a new build (a store release for production); builds with the old one keep accepting only the old key.
