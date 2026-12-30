@@ -10,6 +10,12 @@ const environmentNative: EnvironmentNative = {
   googleServiceInfoFileAndroid:
     './certs/google/google-services-development.json',
   appleEnvironment: 'development',
+  // not in a store itself
+  storeUrls: {
+    ios: 'https://beta.itunes.apple.com/v1/app/6787037898',
+    android:
+      'https://play.google.com/store/apps/details?id=com.littleworld.littleworldapp.beta',
+  },
   // set in eas.json; locally opt in with EXPO_PUBLIC_SENTRY_ENABLED=true
   ...(process.env.EXPO_PUBLIC_SENTRY_ENABLED === 'true'
     ? {

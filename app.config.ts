@@ -3,6 +3,7 @@ import { ConfigContext, ExpoConfig } from 'expo/config';
 import 'tsx';
 
 // Enable import of TypeScript files
+import { environment } from './environment';
 import environmentNative, { SENTRY_ORG } from './environments/env';
 import withWebViewSourceMaps from './plugins/withWebViewSourceMaps';
 
@@ -138,6 +139,17 @@ const appConfig = ({ config }: ConfigContext): ExpoConfig => ({
     ['@react-native-firebase/app', { ios: { disableSPM: true } }],
     '@react-native-firebase/messaging',
   ],
+  runtimeVersion: { policy: 'fingerprint' },
+  updates: {
+    enabled:
+      !!environmentNative.updatesCertificateFile &&
+      process.env.OTA_UPDATES_DISABLED !== 'true',
+    url: `${environment.backendUrl}/api/updates/manifest`,
+    // checked from js (src/utils/otaUpdates.ts) so downloads can wait for wifi
+    checkAutomatically: 'NEVER',
+    codeSigningCertificate: environmentNative.updatesCertificateFile,
+    codeSigningMetadata: { keyid: 'main', alg: 'rsa-v1_5-sha256' },
+  },
   experiments: {
     typedRoutes: true,
   },

@@ -2,7 +2,7 @@
 
 ## Debug Panel
 
-In-app panel ([`DebugPanel.tsx`](../src/components/blocks/DebugPanel.tsx)) with app info, backend URL override, auth tokens, [integrity bypass](DEVELOPMENT.md#simulator--emulator-login), DOM communication, network requests and React errors. Available in all builds.
+In-app panel ([`DebugPanel.tsx`](../src/components/blocks/DebugPanel.tsx)) with app info, backend URL override, auth tokens, [integrity bypass](DEVELOPMENT.md#simulator--emulator-login), OTA updates (running update, runtime version, check and reload), DOM communication, network requests and React errors. Available in all builds.
 
 1. Tap the bottom-right corner of the screen 7 times.
 2. Enter the developer secret (ask the team).

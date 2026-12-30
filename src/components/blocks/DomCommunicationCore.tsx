@@ -21,6 +21,7 @@ import type {
 } from '@/frontend/src';
 import { CallAudio } from '@/modules/call-audio';
 import { requestIntegrityCheck, syncTokenStateToDom } from '@/src/api/helpers';
+import { useClientUpdateStore } from '@/src/store/clientUpdateStore';
 import { debugStore, useDebugStore } from '@/src/store/debugStore';
 import { domCommunicationStore } from '@/src/store/domCommunicationStore';
 import { appStore } from '@/src/store/store';
@@ -29,6 +30,7 @@ import {
   registerFirebaseDeviceToken,
   unregisterFirebaseDeviceToken,
 } from '@/src/utils/firebase-util';
+import { takePathBeforeRestart } from '@/src/utils/otaUpdates';
 
 import { LittleWorldDomRef } from './LittleWorldWebLazy';
 
@@ -205,6 +207,7 @@ export function DomCommunicationProvider({
         }
         case 'CALL_STATE_CHANGED': {
           systemBars.inCall = payload.inCall;
+          useClientUpdateStore.getState().setInCall(payload.inCall);
           applySystemBarStyle();
           if (payload.inCall) {
             await CallAudio.start();
@@ -219,6 +222,8 @@ export function DomCommunicationProvider({
         }
         case 'WEBVIEW_READY': {
           useWebViewStore.setState({ ready: true });
+          // a new page is not in a call; the old one may have died in one
+          useClientUpdateStore.getState().setInCall(false);
           // new page (reload, remount, killed renderer): anything still pending never reached it
           pendingRequests.forEach(({ message: pending }) =>
             domRef.current?.sendMessageToDom(pending),
@@ -238,6 +243,14 @@ export function DomCommunicationProvider({
             action: 'NATIVE_READY',
             payload: {},
           });
+
+          const path = await takePathBeforeRestart().catch(() => null);
+          if (path) {
+            await sendToDom({
+              action: 'NAVIGATE',
+              payload: { path, options: { replace: true } },
+            });
+          }
           return { ok: true };
         }
         case 'RESPONSE': {

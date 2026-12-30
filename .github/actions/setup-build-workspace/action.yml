@@ -52,7 +52,7 @@ runs:
         bash "${{ github.action_path }}/patch_env.sh" environment.ts \
           isNative true \
           allowNgrokRequests false \
-          backendUrl "'$BASE_URL'"
+          backendUrl "'${BASE_URL%/}'"
         ./_scripts/setup_local_frontend.sh
 
     - name: Switch to CI EAS config and selected env

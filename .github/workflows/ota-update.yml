@@ -1,0 +1,63 @@
+name: Production OTA Update
+run-name: Production OTA Update to ${{ inputs.baseUrl }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'What the update changes'
+        required: true
+      baseUrl:
+        description: 'Base URL for backend'
+        default: 'https://little-world.com'
+      skipBuildCheck:
+        description: 'Skip the check for a matching EAS build (for store builds not made on EAS)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ota-update
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish OTA update (production)
+    runs-on: ubuntu-latest
+    environment: deploy
+    steps:
+      - name: Check branch
+        if: github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/heads/hotfix/')
+        run: |
+          echo "::error::Production updates are only published from main or hotfix/*, not $GITHUB_REF"
+          exit 1
+
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: little-world-native,little-world-frontend,little-world-e2e-tests
+          permission-contents: read
+
+      - name: Checkout little-world-native with submodule at pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          submodules: recursive
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Publish OTA update
+        uses: ./.github/actions/publish-ota-update
+        with:
+          base-url: ${{ inputs.baseUrl }}
+          env-file: env.prod.ts
+          message: ${{ inputs.message }}
+          build-profile: ${{ !inputs.skipBuildCheck && 'production' || '' }}
+          tag-suffix: ${{ inputs.baseUrl == 'https://little-world.com' && 'ota' || '' }}
+          publish-token: ${{ secrets.PRODUCTION_UPDATES_PUBLISH_TOKEN }}
+          expo-token: ${{ secrets.EXPO_TOKEN }}
+          sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
